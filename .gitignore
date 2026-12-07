@@ -1,0 +1,32 @@
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Build outputs
+*.o
+*.out
+*.exe
+build/
+bin/
+csim
+sim
+
+# Large memory traces & vendor toolkits
+*.trace
+*.raw
+traces/
+vendor/
+third_party/
+cachelab-handout/
+polybench-c-4.2.1-beta/
+cacti/
+cacti-master/
+*.tar
+*.tar.gz
+*.tgz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
