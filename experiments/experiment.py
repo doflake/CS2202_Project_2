@@ -23,9 +23,10 @@ def save_csv(path, rows):
     Path(file.name).replace(path)
 
 
-def trace_manifest():
-    manifest = read_csv(RECORDED / "manifest.csv")
-    assert sorted(row["workload"] for row in manifest) == sorted(WORKLOADS)
+def trace_manifest(directory=RECORDED):
+    manifest = read_csv(directory / "manifest.csv")
+    if sorted(row["workload"] for row in manifest) != sorted(WORKLOADS):
+        raise ValueError(f"Expected each workload exactly once in {directory}/manifest.csv")
     return manifest
 
 
