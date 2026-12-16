@@ -14,6 +14,7 @@ sim
 
 # Large memory traces & vendor toolkits
 *.trace
+!/tests/*.trace
 *.raw
 traces/
 vendor/
