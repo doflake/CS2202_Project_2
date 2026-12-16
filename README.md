@@ -47,6 +47,8 @@ make test
 
 [四份轨迹清单](experiments/recorded/manifest.csv) · [3C 和 victim 收益复核](experiments/README.md#四程序独立复现)
 
+**重采与排错**　[安全重采并逐行比较](experiments/README.md#从课程包重新采集) · [victim 容量诊断](experiments/README.md#多大的-victim-才能拦下一半重复未命中)。在仓库根目录执行 `make && python3 -B tests/test_workloads.py` 可运行六项快速检查，无需课程包。
+
 在干净的 Git 副本中执行以下命令即可逐字节比较五张生成表。重新标定 CACTI 和重画图表的依赖与命令见[实验说明](experiments/README.md)。
 
 ```bash
