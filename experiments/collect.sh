@@ -5,8 +5,16 @@ cd "$(dirname "$0")/.."
 archive=${POLYBENCH_ARCHIVE:-../polybench-c-4.2.1-beta.tar.gz}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-output=${CAPTURE_DIR:-experiments}
-mkdir -p "$output/recorded" "$output/traces"
+output=${CAPTURE_DIR:-$(mktemp -d)}
+for dir in "$output/recorded" "$output/traces"; do
+    if [[ -e $dir || -L $dir ]]; then
+        printf 'Refusing to overwrite %s. Use a fresh CAPTURE_DIR.\n' "$dir" >&2
+        exit 1
+    fi
+done
+mkdir -p -- "$output"
+mkdir -- "$output/recorded" "$output/traces"
+printf 'Writing capture to %s\n' "$output" >&2
 tar -xf "$archive" -C "$work"
 pb="$work/polybench-c-4.2.1-beta"
 printf 'workload,dataset,records,trace_sha256\n' > "$work/manifest.csv"

@@ -9,10 +9,10 @@ from experiment import (EXP, LAYOUTS, RECORDED, VICTIM_ENTRIES, area_mm2,
                         reference_design, save_csv, trace_manifest)
 
 
-def unpack(entry, trace):
+def unpack(entry, trace, directory=RECORDED):
     digest = hashlib.sha256()
     records = 0
-    with gzip.open(RECORDED / (entry["workload"] + ".trace.gz"), "rb") as src, trace.open("wb") as dest:
+    with gzip.open(directory / (entry["workload"] + ".trace.gz"), "rb") as src, trace.open("wb") as dest:
         while chunk := src.read(1024 * 1024):
             digest.update(chunk)
             records += chunk.count(b"\n")
