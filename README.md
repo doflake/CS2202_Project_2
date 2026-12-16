@@ -4,7 +4,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-**[报告 PDF](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
+**[12 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
 
 [课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
@@ -13,17 +13,20 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 在 32 nm 下，基线面积预算为 1.226686 mm²。固定每次主存请求的延迟为 80 ns 时，四程序等权相对 AMAT 最低的配置为 **8 KiB 直接映射 L1、128 KiB 两路 L2、128 B 行，关闭 victim cache**。它的面积为 0.287733 mm²，综合相对 AMAT 为 0.34456。
 
 - 主存延迟取 40、80、120、160 ns，首选保持相同。约 47.21 ns 处发生变化的是第三、四名。
-- 假设每多传 64 B，主存端加 4 ns、片上回填再加 1 ns，首选改为 16 KiB 两路 L1。两项额外成本是敏感性分析的假设。
+- 固定主存 80 ns，主存端每多传 64 B 加 4 ns。片上回填每多 64 B 加到约 0.144246 ns 时，前两名互换。加到 1 ns 时首选是 16 KiB 两路 L1，原首选降至第 70。附加代价均为试算假设。
+- 固定 80 ns、不另计长行代价，去掉 gemm 时原首选降至第 8，去掉 mvt 时降至第 2。正式评分保持四个程序各 25%。[选型与敏感性](experiments/DESIGN.md)
 
 ## 组内排练
 
-先看[全组手册](rehearsal/guide.pdf)，再按姓名打开两页个人稿。合练时 8 分钟停表，另留约 2 分钟无 AI 问答。下载[离线放映网页](submission/slides.html)后在浏览器打开，可用方向键翻页、点“讲稿”排练。投屏前关闭讲稿。
+[全组手册](rehearsal/guide.pdf)按讲解顺序排成六页。每人第一页是逐页口播、指图和超时删减提示，第二页是五个答辩问题及复核命令。也可以直接打开下表的个人稿。
 
-| 个人讲稿 | 负责复核的内容 | 课堂展示 |
-|---|---|---|
-| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | 单级与两级模拟器、3C 分类、victim 交换、参考工具对照 | 第 1–3 页，0:00–2:30 |
-| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 内核选择、轨迹采集与校验、逐程序 3C 和 victim 收益 | 第 4–6 页，2:30–5:00 |
-| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI 面积、设计空间、AMAT 和排名敏感性、报告统稿 | 第 7–9 页，5:00–8:00 |
+| 个人讲稿 | 讲解与复核重点 | 放映页与时间 | 报告依据 |
+|---|---|---|---|
+| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | 模拟器与 3C、victim 交换、四个 Cachegrind 探针 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
+| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10 页 |
+| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–12 页 |
+
+**合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。下载[离线放映网页](submission/slides.html)后，用方向键翻页，点击“讲稿”查看本页提示。正式展示使用[放映 PDF](slides.pdf)或关掉讲稿再投屏。
 
 成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。各阶段列出来源、验证和 AI 参与情况。本人复核及最终贡献比例由三人根据实际工作确认。
 
