@@ -27,3 +27,9 @@ make test
 ```
 
 单级样例输出 `hits:3 misses:4 evictions:2`。两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
+
+## 重放四个内核
+
+安装 Python 3.8 或更高版本，在仓库根目录运行 `bash experiments/run.sh`。入口读取归档输入并校验行数和 SHA-256，重建 [24 组开关对照](experiments/results.csv)。无需重新采集。
+
+[四份轨迹清单](experiments/recorded/manifest.csv) · [3C 和 victim 收益复核](experiments/README.md#四程序独立复现)
