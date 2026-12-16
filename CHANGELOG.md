@@ -7,11 +7,30 @@
 - 从 [`eb66971`](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commit/eb66971b0e601762316c5048945048671b3d10f1) 迁入 C 模拟器、Makefile、课程要求与四组 Cachegrind 计数，同时纳入[原 PR #4](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/pull/4) 的两组边界测试和差异分析。保留原有课程资料，允许 Git 跟踪 `tests/*.trace`，大体积原始 trace 仍忽略。
 - 在 WSL2 Ubuntu、GCC 13.3.0 的干净目录执行 `make test`，15 项检查全部通过。行尾与跨行样例的 L1/L2 查询分别为 2/1 和 3/2。
 - 17:27 在 [PR #1](https://github.com/doflake/CS2202_Project_2/pull/1) 的 `03705ce` 上复测。课程 5 份 trace × 4 种配置与 `csim-ref` 的命中、未命中和驱逐数全部相同。Valgrind 3.22.0 的四组 Cachegrind 计数与归档逐字节一致，ASan 和 UBSan 检查未见异常。
-- 用临时 Python 模型对照 36 种设置，每种生成 240 条含跨行读写和修改的记录，原始需求、逐级 3C 和 victim 计数一致。Codex 执行迁移和验证，叶赵承本人复核待确认。本阶段无需部署。
+- 用临时 Python 模型对照 36 种设置，每种生成 240 条含跨行读写和修改的记录，原始需求、逐级 3C 和 victim 计数一致。Codex 执行迁移和验证，叶赵承本人复核待确认。[PR #1](https://github.com/doflake/CS2202_Project_2/pull/1) 于 17:28 合入 main，合并提交为 [3b56eb4](https://github.com/doflake/CS2202_Project_2/commit/3b56eb4c3500e3e94a0c57c119d3a3b86c64da05)。无需部署。
 
 ## 2026-12-16 · 葛逸众分工 · PolyBench 输入与开关实验
 
 - 迁入[原项目](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/tree/eb66971b0e601762316c5048945048671b3d10f1/experiments)的采集、重放、四份压缩轨迹、两套布局的 CACTI 参数和 24 组归档计数。保留课程软件包在仓库外，入口 `bash experiments/run.sh` 运行重放。
 - 17:29 在 WSL2、Python 3.12.3、GCC 13.3.0 下校验四份输入并运行 15 项回归。24 组计数逐字节相同，分别改错摘要和行数的副本均触发校验失败。
 - 17:29–17:32 用同一课程包另行采集，耗时约 141 秒。行数一致，四份摘要均变化。逐行比对和第二次重放发现 5 组计数受地址变化影响，详见[独立复现](experiments/README.md#四程序独立复现)。报告沿用原始归档。
-- Codex 完成迁移、实验及分析，葛逸众本人复核待确认。设计空间扫描和评分在下一阶段接入，无需部署。
+- 17:52 从 [PR #2](https://github.com/doflake/CS2202_Project_2/pull/2) 的提交 [6c1a0b5](https://github.com/doflake/CS2202_Project_2/commit/6c1a0b54ed3444f5b3486d143e2959247df5b56b) 导出干净副本复测。15 项回归、4 项 Cachegrind 探针及 24 组重放均通过，行数和摘要错误均被拦截。17:53 合入 main，合并提交 [a9e3a95](https://github.com/doflake/CS2202_Project_2/commit/a9e3a952c2aa1abf07f48412dea0d53bf97c59e0) 与复测版本的文件树相同。
+- 本次由叶赵承代办，使用葛逸众的 doflake 账号发起 PR，迁入提交与合并使用 Hide-Ye。Codex 完成迁移、实验及分析，葛逸众本人复核待确认。无需部署。
+
+## 2026-12-16 · 杨雨轩分工 · 面积扫描、AMAT 与课堂材料
+
+- 基于[原实验版本](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/tree/eb66971b0e601762316c5048945048671b3d10f1/experiments)迁入标定、扫描、评分和绘图脚本及结果。[原 PR #5](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/pull/5) 的 [e5dc623](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commit/e5dc623e4e38f37ed9d9eedd2254f6ec4381d217) 补充单变量对照、mvt 手算及交点解释。主入口现同时生成开关对照和设计排名。
+- 17:30 在 WSL2 Ubuntu 重新运行课程 CACTI。基线预算 1.226686 mm²，两张标定表及六份工具输出与原始文件逐字节一致。17:37 从第二阶段提交 `6c1a0b5` 和上述脚本生成干净副本，15 项回归通过，`bash experiments/run.sh` 耗时约 43 秒。4 个内核各重放 276 项合规配置，生成的 5 张 CSV 与归档逐字节相同。
+- 用 50 位十进制独立复算 6,624 个 AMAT，最大绝对差小于 10⁻¹² ns，1,656 个名次完全吻合。交点位于 47.2087–47.2088 ns，第三、四名在 47 与 48 ns 时互换。主存及片上额外回填成本分别取 4、1 ns 时，16 KiB 两路 L1 胜出，原首选降到第 70。用 Matplotlib 重绘的两张图逐像素一致。
+- 迁入实名讲稿和放映稿，更新[报告](report.pdf)的贡献预案、五条实际提问、重采差异及边界测试。逐页检查 10 页报告、9 页幻灯片和 6 页手册。三份个人稿分别与手册对应两页一致。离线网页在 390 × 844 讲稿模式及 1440 × 900 放映、讲稿模式各检查 9 页，页码与讲者均对应。
+- 20:03–20:04 从 [PR #3](https://github.com/doflake/CS2202_Project_2/pull/3) 取回 [1992786](https://github.com/doflake/CS2202_Project_2/commit/1992786d334391f065f739d796fd57316fccee11)，在干净的 WSL2 目录复测。15 项回归、20 组课程参考对照、4 项 Cachegrind 探针和 ASan、UBSan 检查均通过。重新生成的七张 CSV 与六份 CACTI 输出均与归档逐字节一致。独立复算 AMAT 的最大绝对偏差为 6.754 × 10⁻¹⁵ ns，排名差异为 0。
+- Cachegrind 启动时提示检测到宿主机 L3。逐项检查原始输出的 `desc` 字段，确认 D1 均为 128 B 直接映射，LL 均为 512 B。前三个探针采用四路 LL，共享末级探针采用直接映射 LL，行大小均为 64 B，与[探针脚本](tests/check-cachegrind.sh)一致。
+- 本次由叶赵承代办，使用杨雨轩的 YangYuxuan32 账号发起 PR，迁入提交使用 Hide-Ye。
+- Codex 执行迁移、复算、报告修订和文件检查。公开材料仅保留分工与复核状态。杨雨轩及另外两位成员的个人复核、章节主笔、贡献比例和合练仍待本人确认。本次仅更新课程仓库，无需网站部署。
+
+## 2026-12-16 · [PR #3](https://github.com/doflake/CS2202_Project_2/pull/3) 的两项补充
+
+- 20:22，杨雨轩分工，账号 `YangYuxuan32` 发布 [8b882f7](https://github.com/doflake/CS2202_Project_2/commit/8b882f7ba66d6729e4b18524b906562c9a8868cc)。[选型记录](experiments/DESIGN.md)给出每多传 64 B 时片上回填成本的临界值。固定主存 80 ns、每多传 64 B 主存端加 4 ns，用原始计数二分和端点多项式独立计算，均得约 0.144246 ns。
+- 20:25，葛逸众分工，账号 `doflake` 发布 [0efbdcb](https://github.com/doflake/CS2202_Project_2/commit/0efbdcbb6d5adc8fcc2f106dba984aa63771bc69)。[实验说明](experiments/README.md)补充从 8 项 VC 扩至 16 项的边际成本。四个内核的增量均与 AMAT 表一致。nussinov 多命中 314 次，距回本还差 100 次。
+- 两项均由叶赵承经授权代办，Codex 计算、撰写并核验。GitHub 账号归属记录提交渠道，成员本人的复核与最终贡献声明仍待确认。原始数据、模拟器和报告结论保持不变。
+- 20:26–20:27 从 PR 的 `0efbdcb` 干净导出并复跑。课程参考对照 20 组、Cachegrind 探针 4 项和 ASan、UBSan 检查通过。七张 CSV 及六份 CACTI 输出与归档逐字节相同，复算 6,624 个 AMAT 和 1,656 个名次，未发现排名差异。无需网站部署。

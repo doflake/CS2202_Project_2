@@ -2,7 +2,7 @@
 
 ## 重放已归档的 trace
 
-在 x86-64 Ubuntu 或 WSL2 Ubuntu 的仓库根目录运行。重放需要 Bash、Make、C11 编译器和 Python 3.8+ 标准库。脚本逐份解压并校验 SHA-256 与行数，检查计数守恒，生成 [24 组 victim 实验结果](results.csv)。
+在 x86-64 Ubuntu 或 WSL2 Ubuntu 的仓库根目录运行。重放需要 Bash、Make、C11 编译器和 Python 3.8+ 标准库。脚本逐份解压并校验 SHA-256 与行数，检查计数守恒，生成 [24 组 victim 实验结果](results.csv)，再筛选配置、逐程序模拟并评分。归档已含 CACTI 结果，默认重放无需课程工具包。
 
 ```bash
 make test
@@ -10,6 +10,18 @@ bash experiments/run.sh
 ```
 
 [experiment.py](experiment.py) 统一定义工作负载、缓存组合、面积预算和表格读写。输入文件缺失、行数不符或摘要不符时，先排查原始文件，再重放。
+
+## 筛选、评分与图表
+
+[候选表](configs.csv)对 388 项分别记录面积、时延和筛选原因。276 项过筛后，每项重放四份归档轨迹，得到 [1,104 组计数](scan-counts.csv)。[逐程序 AMAT](amat.csv) 和[综合排名](rankings.csv)分别有 6,624、1,656 行。[选型说明](DESIGN.md)列出延迟出处、mvt 手算、47.21 ns 附近的换位与额外回填情景。
+
+重新标定需 Make、G++ 和课程 `cacti-master.tar.gz`。将包放在仓库上一级，或用 `CACTI_ARCHIVE` 指定路径。重画两幅图另需 Matplotlib 3.6+。以下命令会重写对应的结果文件，可在单独的干净副本执行。
+
+```bash
+bash experiments/calibrate.sh
+bash experiments/run.sh
+python3 -B experiments/plot-amat.py
+```
 
 ## 从课程包重新采集
 
@@ -37,7 +49,7 @@ diff -u experiments/recorded/manifest.csv "$CAPTURE_DIR/recorded/manifest.csv"
 
 ## CACTI 面积预算
 
-全程采用课程包支持的 32 nm 工艺，64 B 行，沿用同一份 `cache.cfg` 模板。脚本用输出中的整体 **Cache height × width** 求每个缓存的占地。输出同时列出 DDR 接口的 `IO Area`，该项属于单独的接口模型。VC 按全相联、一个读写端口加一个搜索端口建模。单独的交换控制逻辑面积未估算。六个数组的命中时间和尺寸可回查 [CACTI 数值](cacti.csv) 与 [六份工具输出](cacti-output/)。
+采用课程包支持的 32 nm 工艺和同一份 `cache.cfg` 模板。下表两套开关实验固定 64 B 行，完整扫描另含 128 B 行。脚本用输出中的整体 **Cache height × width** 求每个缓存的占地。输出同时列出 DDR 接口的 `IO Area`，该项属于单独的接口模型。VC 按全相联、一个读写端口加一个搜索端口建模。单独的交换控制逻辑面积未估算。六个数组的命中时间和尺寸可回查 [CACTI 数值](cacti.csv) 与 [六份工具输出](cacti-output/)。
 
 | 配置 | L1 / L2（容量、路数） | 关闭时面积 mm² | 加 8 项 mm² | 加 16 项 mm² |
 |---|---|---:|---:|---:|
@@ -110,3 +122,26 @@ bash tests/check-cachegrind.sh > experiments/cachegrind-results.csv
 - **共享 LL**。把 LL 改为 512 B 直接映射。探针跳到与首个数据块映射同组的新代码行，Cachegrind 的取指占用该组。D1 数据 miss 都为 3，Cachegrind 的 LL 数据 miss 为 3，本项目的数据专用 L2 miss 为 2。
 
 [Valgrind Cachegrind 模拟说明](https://valgrind.org/docs/manual/cg-manual.html#cg-manual.sim-tech-specs)
+
+## 把 victim cache 从 8 项加到 16 项能否回本？
+
+固定 small 布局（16 KiB 四路 L1、128 KiB 八路 L2、64 B 行），比较[原始结果](results.csv)中同一内核的 `small-v8` 与 `small-v16`。**四个内核的主存请求数都没有变化，新增的 VC 命中也都不足以抵消更慢的查询。**
+
+由 [CACTI 数据](cacti.csv)可知，每次 VC 查询多花 `0.380900 − 0.374194 = 0.006706 ns`。每增加一次命中可省一次 1.09833 ns 的 L2 查询。记 Q 为两档相同的 VC 查询数，ΔH 为新增命中数，D 为原始需求数。假设串行查询、交换开销为零，则
+
+`ΔAMAT = (Q × 0.006706 − ΔH × 1.09833) / D`
+
+下表的回本门槛为 `ceil(Q × 0.006706 / 1.09833)`。ΔAMAT 为 16 项减去 8 项的每次需求平均时延，正值表示变慢。
+
+| 内核 | Q（次） | 新增命中（次） | 回本所需新增命中（次） | 还差（次） | ΔAMAT（ns / 需求） |
+|---|---:|---:|---:|---:|---:|
+| gemm | 43,126 | 0 | 264 | 264 | +0.000214510 |
+| jacobi-2d | 160,323 | 0 | 979 | 979 | +0.000289236 |
+| nussinov | 67,673 | 314 | 414 | 100 | +0.000036360 |
+| mvt | 190,702 | 22 | 1,165 | 1,143 | +0.001305873 |
+
+以 nussinov 为例，命中从 1,205 增至 1,519，其中按 L1 冲突和容量归因的命中分别净增 269 和 45 次。额外查询成本扣除节省的 L2 时间后仍多花 108.939518 ns。除以 2,996,115 次原始需求，即得表中结果。这里考察扩容的边际收益，前文的 34.68% 则是从关闭到开启 16 项的总命中率门槛。
+
+复核时可在[逐程序 AMAT](amat.csv)里筛选 `80,0,0` 情景，按内核计算 `16k4w-128k8w-64b-v16` 与 `16k4w-128k8w-64b-v8` 的时延差。两档主存请求相同，因此本模型中改变主存延迟不会改变上表的差值。
+
+> 2026-12-16 · 葛逸众分工。本节由叶赵承经授权代办，Codex 执行计算、交叉验证并撰写本节。葛逸众本人复核待确认。
