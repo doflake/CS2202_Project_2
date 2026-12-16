@@ -2,26 +2,73 @@
 from collections import defaultdict
 from math import prod
 
-from experiment import EXP, WORKLOADS, read_csv, save_csv
+from experiment import (EXP, LAYOUTS, VICTIM_ENTRIES, WORKLOADS, read_csv,
+                        save_csv, trace_manifest)
 
 BASE = "32k8w-256k8w-64b"
 # Nominal 80 ns comes from the rounded Core i7 DDR3-1333 measurement in DESIGN.md.
 SCENARIOS = [(latency, 0, 0) for latency in (40, 80, 120, 160)] + [(80, 4, 0), (80, 4, 1)]
 
 
-def main():
-    configs = {r["config_id"]: r for r in read_csv(EXP / "configs.csv") if r["status"] == "eligible"}
-    counts = {(r["workload"], r["config_id"]): r for r in read_csv(EXP / "scan-counts.csv")}
-    assert len(counts) == len(configs) * len(WORKLOADS)
-    # Cross-check the overlapping cases against the previous milestone's separate replay.
-    by_layout = {(r["l1"], r["l2"], r["victim_entries"]): key for key, r in configs.items()}
-    assert len(by_layout) == len(configs)
+def load_inputs():
+    """Reject mixed or incomplete runs before writing either score table."""
+    traces = {r["workload"]: r for r in trace_manifest()}
+    rows = read_csv(EXP / "configs.csv")
+    if len({c["config_id"] for c in rows}) != len(rows):
+        raise ValueError("Duplicate configuration in configs.csv")
+    configs = {c["config_id"]: c for c in rows if c["status"] == "eligible"}
+    if BASE not in configs:
+        raise ValueError(f"Missing eligible baseline {BASE}")
+
+    def check_trace(row):
+        work = row["workload"]
+        if (row["trace_id"] != traces[work]["trace_sha256"] or
+                row["dataset"] != traces[work]["dataset"]):
+            raise ValueError(f"Trace mismatch for {work} {row['config_id']}")
+
+    counts, demands = {}, {}
+    for row in read_csv(EXP / "scan-counts.csv"):
+        work, key = row["workload"], row["config_id"]
+        if work not in traces or key not in configs:
+            raise ValueError(f"Unexpected scan row for {work} {key}")
+        if (work, key) in counts:
+            raise ValueError(f"Duplicate scan row for {work} {key}")
+        check_trace(row)
+        demand = int(row["demand_accesses"])
+        if demand <= 0 or demand != demands.setdefault(work, demand):
+            raise ValueError(f"Inconsistent demand count for {work} {key}")
+        counts[work, key] = row
+    if len(counts) != len(configs) * len(WORKLOADS):
+        missing = next((w, k) for w in WORKLOADS for k in configs if (w, k) not in counts)
+        raise ValueError(f"Missing scan row for {missing[0]} {missing[1]}")
+
+    # Match the independent 0/8/16 replay, including its two over-budget controls.
+    layouts = {(c["l1"], c["l2"], c["victim_entries"]): k for k, c in configs.items()}
+    if len(layouts) != len(configs):
+        raise ValueError("Duplicate eligible cache geometry")
+    expected = {(w, *pair, str(n)) for w in WORKLOADS for pair in LAYOUTS.values()
+                for n in VICTIM_ENTRIES}
     for old in read_csv(EXP / "results.csv"):
-        if old["within_budget"] == "0":
-            continue
-        key = by_layout[old["l1"], old["l2"], old["victim_entries"]]
-        row = counts[old["workload"], key]
-        assert all(row[k] == old[k] for k in row if k != "config_id")
+        work = old["workload"]
+        geometry = old["l1"], old["l2"], old["victim_entries"]
+        if (work, *geometry) not in expected:
+            raise ValueError(f"Unexpected or duplicate replay row for {work} {geometry}")
+        expected.remove((work, *geometry))
+        check_trace(old)
+        key = layouts.get(geometry)
+        if old["within_budget"] != ("1" if key is not None else "0"):
+            raise ValueError(f"Area decision mismatch for {work} {geometry}")
+        if key is not None:
+            row = counts[work, key]
+            if any(row[k] != old[k] for k in row if k != "config_id"):
+                raise ValueError(f"Replay counters disagree for {work} {key}")
+    if expected:
+        raise ValueError(f"Missing replay row for {min(expected)}")
+    return configs, counts
+
+
+def main():
+    configs, counts = load_inputs()
 
     detail, ranking = [], []
     for latency, fill, refill in SCENARIOS:
@@ -37,7 +84,6 @@ def main():
                 penalty = latency + fill * extra_beats
                 cache_ns += int(r["l2_accesses"]) * refill * extra_beats
                 demand = int(r["demand_accesses"])
-                assert demand == int(counts[work, BASE]["demand_accesses"])
                 values[key] = (cache_ns + int(r["memory_requests"]) * penalty) / demand
             for key, ns in values.items():
                 ratio = ns / values[BASE]

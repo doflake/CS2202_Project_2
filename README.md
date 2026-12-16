@@ -49,6 +49,8 @@ make test
 
 **重采与排错**　[安全重采并逐行比较](experiments/README.md#从课程包重新采集) · [victim 容量诊断](experiments/README.md#多大的-victim-才能拦下一半重复未命中)。在仓库根目录执行 `make && python3 -B tests/test_workloads.py` 可运行六项快速检查，无需课程包。
 
+**选型与复算**　[逐项核对 AMAT 和排名](experiments/DESIGN.md#复算分数交点和权重) · [去掉一个程序后谁会胜出](experiments/DESIGN.md#每次少算一个程序首选会变吗)。无需重采，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py` 即可检查评分与权重边界。运行 `make && python3 -B -m unittest discover -s tests` 可一次执行两组实验测试。
+
 在干净的 Git 副本中执行以下命令即可逐字节比较五张生成表。重新标定 CACTI 和重画图表的依赖与命令见[实验说明](experiments/README.md)。
 
 ```bash
