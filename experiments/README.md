@@ -2,7 +2,7 @@
 
 ## 重放已归档的 trace
 
-在 x86-64 Ubuntu 或 WSL2 Ubuntu 的仓库根目录运行。重放需要 Bash、Make、C11 编译器和 Python 3.8+ 标准库。脚本逐份解压并校验 SHA-256 与行数，检查计数守恒，生成 [24 组 victim 实验结果](results.csv)。
+在 x86-64 Ubuntu 或 WSL2 Ubuntu 的仓库根目录运行。重放需要 Bash、Make、C11 编译器和 Python 3.8+ 标准库。脚本逐份解压并校验 SHA-256 与行数，检查计数守恒，生成 [24 组 victim 实验结果](results.csv)，再筛选配置、逐程序模拟并评分。归档已含 CACTI 结果，默认重放无需课程工具包。
 
 ```bash
 make test
@@ -10,6 +10,18 @@ bash experiments/run.sh
 ```
 
 [experiment.py](experiment.py) 统一定义工作负载、缓存组合、面积预算和表格读写。输入文件缺失、行数不符或摘要不符时，先排查原始文件，再重放。
+
+## 筛选、评分与图表
+
+[候选表](configs.csv)对 388 项分别记录面积、时延和筛选原因。276 项过筛后，每项重放四份归档轨迹，得到 [1,104 组计数](scan-counts.csv)。[逐程序 AMAT](amat.csv) 和[综合排名](rankings.csv)分别有 6,624、1,656 行。[选型说明](DESIGN.md)列出延迟出处、mvt 手算、47.21 ns 附近的换位与额外回填情景。
+
+重新标定需 Make、G++ 和课程 `cacti-master.tar.gz`。将包放在仓库上一级，或用 `CACTI_ARCHIVE` 指定路径。重画两幅图另需 Matplotlib 3.6+。以下命令会重写对应的结果文件，可在单独的干净副本执行。
+
+```bash
+bash experiments/calibrate.sh
+bash experiments/run.sh
+python3 -B experiments/plot-amat.py
+```
 
 ## 从课程包重新采集
 
@@ -37,7 +49,7 @@ diff -u experiments/recorded/manifest.csv "$CAPTURE_DIR/recorded/manifest.csv"
 
 ## CACTI 面积预算
 
-全程采用课程包支持的 32 nm 工艺，64 B 行，沿用同一份 `cache.cfg` 模板。脚本用输出中的整体 **Cache height × width** 求每个缓存的占地。输出同时列出 DDR 接口的 `IO Area`，该项属于单独的接口模型。VC 按全相联、一个读写端口加一个搜索端口建模。单独的交换控制逻辑面积未估算。六个数组的命中时间和尺寸可回查 [CACTI 数值](cacti.csv) 与 [六份工具输出](cacti-output/)。
+采用课程包支持的 32 nm 工艺和同一份 `cache.cfg` 模板。下表两套开关实验固定 64 B 行，完整扫描另含 128 B 行。脚本用输出中的整体 **Cache height × width** 求每个缓存的占地。输出同时列出 DDR 接口的 `IO Area`，该项属于单独的接口模型。VC 按全相联、一个读写端口加一个搜索端口建模。单独的交换控制逻辑面积未估算。六个数组的命中时间和尺寸可回查 [CACTI 数值](cacti.csv) 与 [六份工具输出](cacti-output/)。
 
 | 配置 | L1 / L2（容量、路数） | 关闭时面积 mm² | 加 8 项 mm² | 加 16 项 mm² |
 |---|---|---:|---:|---:|
