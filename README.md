@@ -1,29 +1,29 @@
-# CS2202 Project 2 — P3: Designing a Memory Hierarchy
+# 计算机组成原理 · 第 2 组 · 设计存储层次
 
-Course project for **CS2202: Principles of Computer Systems** (Team of 3, Track **P3: Designing a Memory Hierarchy**).
+CS2202 · Project 3 · Designing a Memory Hierarchy
 
-## Core Objective
-Given memory traces from a set of PolyBench/C programs and a fixed hardware area budget (Intel Core i7 L1d 32 KiB 8-way + L2 256 KiB 8-way from Lec 11, computed via CACTI at a fixed technology node), design and evaluate L1/L2 cache configurations and enhancements to minimize **AMAT**.
+在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-## Required Tasks
-1. **Cache Simulator & Validation**: Single-level configurable `(S, E, B)` LRU write-allocate simulator matching `csim-ref` exactly on Cache Lab traces; extend to two levels and cross-check against `valgrind --tool=cachegrind --cache-sim=yes`.
-2. **3C Miss Classification**: Classify every miss into Compulsory, Capacity, or Conflict via a same-capacity fully-associative LRU reference.
-3. **Workload Analysis**: Trace at least 4 PolyBench/C programs (covering matrix computation, stencils, and irregular access patterns such as `floyd-warshall` / `nussinov`) using `valgrind --tool=lackey --trace-mem=yes` and analyze their 3C breakdown.
-4. **Design Space Exploration & Sensitivity Analysis**: Explore L1/L2 configurations within the CACTI area budget, compute AMAT, explain why bigger/more associative is not always better, and run main-memory latency sensitivity analysis.
-5. **One Enhancement**: Implement and evaluate one of: next-line prefetching, stride prefetching, or a victim cache (area counted against the budget), explained via 3C breakdown.
+[课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
-## Repository Structure (Handout Section 8)
-```text
-CS2202_Project_2/
-├── README.md
-├── docs/              # Course handout & P3 starter guide
-├── src/               # Cache simulator, 3C analyzer, enhancement, CACTI helpers
-├── tests/             # csim-ref / cachegrind validation & edge-case tests
-├── experiments/       # run.sh (one-command reproduction) & results.csv
-├── report.pdf         # Final report (due Jan 4)
-└── slides.pdf         # 8-min presentation slides
+## 协作分工
+
+| 姓名 | 负责复核的内容 | 课堂展示 |
+|---|---|---|
+| 叶赵承 | 单级与两级模拟器、3C 分类、victim 交换、参考工具对照 | 第 1–3 页，0:00–2:30 |
+| 葛逸众 | 内核选择、轨迹采集与校验、逐程序 3C 和 victim 收益 | 第 4–6 页，2:30–5:00 |
+| 杨雨轩 | CACTI 面积、设计空间、AMAT 和排名敏感性、报告统稿 | 第 7–9 页，5:00–8:00 |
+
+成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。各阶段列出来源、验证和 AI 参与情况。本人复核及最终贡献比例由三人根据实际工作确认。
+
+## 运行模拟器
+
+在 x86-64 Ubuntu 或 WSL2 Ubuntu 安装 Make、Bash 和支持 C11 的 GCC。以下命令均从仓库根目录执行。
+
+```bash
+make test
+./build/csim -s 1 -E 1 -b 2 -t tests/direct.trace
+./build/csim -s 1 -E 1 -b 2 --l2 1,2,2 -t tests/edge-split.trace
 ```
 
-## Notes
-- Valgrind (`lackey` / `cachegrind`) and `csim-ref` require **Linux x86-64** (e.g., WSL2 / Ubuntu / x86 Linux container or server).
-- Keep clean Git commit history and record 5–10 key AI prompts (including failures/rejections) for the final report.
+单级样例输出 `hits:3 misses:4 evictions:2`。两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
