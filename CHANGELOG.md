@@ -27,3 +27,10 @@
 - Cachegrind 启动时提示检测到宿主机 L3。逐项检查原始输出的 `desc` 字段，确认 D1 均为 128 B 直接映射，LL 均为 512 B。前三个探针采用四路 LL，共享末级探针采用直接映射 LL，行大小均为 64 B，与[探针脚本](tests/check-cachegrind.sh)一致。
 - 本次由叶赵承代办，使用杨雨轩的 YangYuxuan32 账号发起 PR，迁入提交使用 Hide-Ye。
 - Codex 执行迁移、复算、报告修订和文件检查。公开材料仅保留分工与复核状态。杨雨轩及另外两位成员的个人复核、章节主笔、贡献比例和合练仍待本人确认。本次仅更新课程仓库，无需网站部署。
+
+## 2026-12-16 · [PR #3](https://github.com/doflake/CS2202_Project_2/pull/3) 的两项补充
+
+- 20:22，杨雨轩分工，账号 `YangYuxuan32` 发布 [8b882f7](https://github.com/doflake/CS2202_Project_2/commit/8b882f7ba66d6729e4b18524b906562c9a8868cc)。[选型记录](experiments/DESIGN.md)给出每多传 64 B 时片上回填成本的临界值。固定主存 80 ns、每多传 64 B 主存端加 4 ns，用原始计数二分和端点多项式独立计算，均得约 0.144246 ns。
+- 20:25，葛逸众分工，账号 `doflake` 发布 [0efbdcb](https://github.com/doflake/CS2202_Project_2/commit/0efbdcbb6d5adc8fcc2f106dba984aa63771bc69)。[实验说明](experiments/README.md)补充从 8 项 VC 扩至 16 项的边际成本。四个内核的增量均与 AMAT 表一致。nussinov 多命中 314 次，距回本还差 100 次。
+- 两项均由叶赵承经授权代办，Codex 计算、撰写并核验。GitHub 账号归属记录提交渠道，成员本人的复核与最终贡献声明仍待确认。原始数据、模拟器和报告结论保持不变。
+- 20:26–20:27 从 PR 的 `0efbdcb` 干净导出并复跑。课程参考对照 20 组、Cachegrind 探针 4 项和 ASan、UBSan 检查通过。七张 CSV 及六份 CACTI 输出与归档逐字节相同，复算 6,624 个 AMAT 和 1,656 个名次，未发现排名差异。无需网站部署。
