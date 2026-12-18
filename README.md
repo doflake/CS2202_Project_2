@@ -4,7 +4,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-**[12 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
+**[13 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
 
 [课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
@@ -16,7 +16,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 - 固定主存 80 ns，主存端每多传 64 B 加 4 ns。片上回填每多 64 B 加到约 0.144246 ns 时，前两名互换。加到 1 ns 时首选是 16 KiB 两路 L1，原首选降至第 70。附加代价均为试算假设。
 - 固定 80 ns、不另计长行代价，去掉 gemm 时原首选降至第 8，去掉 mvt 时降至第 2。正式评分保持四个程序各 25%。[选型与敏感性](experiments/DESIGN.md)
 - 仅将 L1 容量翻倍或改为两路，mvt 的未命中次数都减少了，但 L1 访问变慢，平均访存时间反而增加。[单变量对照](experiments/DESIGN.md#容量与相联度的单变量对照)
-- 两批重采都保留了六个情景各自的首选。另在片上回填成本取 0.1442 ns 的临界附近试算时，第一名发生了变化。[重采与选型稳定性](experiments/DESIGN.md#重采后首选和名次怎样变化)
+- 两批重采都保留了六个情景各自的首选。另取主存 80 ns、主存端每多传 64 B 加 4 ns、片上每多回填 64 B 加 0.1442 ns 时，重采后的第一名从 8 KiB 直接映射改为 16 KiB 两路。[重采与选型稳定性](experiments/DESIGN.md#重采后首选和名次怎样变化)
 
 ## 组内排练
 
@@ -25,8 +25,8 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 | 个人讲稿 | 讲解与复核重点 | 放映页与时间 | 报告依据 |
 |---|---|---|---|
 | [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | 模拟器与 3C、victim 交换、四个 Cachegrind 探针 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
-| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10 页 |
-| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–12 页 |
+| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
+| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
 
 **合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。下载[离线放映网页](submission/slides.html)后，用方向键翻页，点击“讲稿”查看本页提示。正式展示使用[放映 PDF](slides.pdf)或关掉讲稿再投屏。
 
