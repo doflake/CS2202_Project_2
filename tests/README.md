@@ -14,7 +14,19 @@ bash tests/check-reference.sh /path/to/csim-ref
 | `capacity.trace` | 1 / 2 / 2 | 0 | 6 | 2 | 共访问 5 个不同块，3C 为 5 次强制、1 次容量 |
 | `instruction-only.trace` | 1 / 1 / 2 | 0 | 0 | 0 | 纯指令访问的 trace |
 
-参数 `s` 和 `b` 是组数与块字节数的以 2 为底对数。3C 值为手算预期，脚本核对的是 `csim-ref` 提供的 hit、miss、eviction 三项。同一脚本也接受本项目的 `./build/csim`，`make test` 即调用该脚本。
+参数 `s` 和 `b` 是组数与块字节数的以 2 为底对数。3C 值为手算预期，脚本核对标准输出与 `.csim_results` 中的 hit、miss、eviction 三项。同一脚本也接受本项目的 `./build/csim`，`make test` 即调用该脚本。
+
+## 课程驱动与参考对照
+
+在 x86-64 Ubuntu 或 WSL2 中使用课程提供的原包。脚本只在临时目录解包和执行 `test-csim`、`csim-ref`，不会覆盖工作目录的结果文件。若压缩包位于仓库的上一级目录，可以省略 `CACHELAB_ARCHIVE`。
+
+```bash
+make test-cachelab CACHELAB_ARCHIVE="/path/to/cachelab-handout.tar"
+```
+
+1. [对照脚本](check-cachelab.sh)把编译出的 `build/csim` 作为 `./csim` 交给原版驱动。驱动的 8 个用例应得到 `TEST_CSIM_RESULTS=27`。即使读不到结果文件，驱动也可能返回退出码 0，因此脚本还要检查得分。
+2. 独立运行 `dave`、`yi`、`yi2`、`trans`、`long`，各测 `(s,E,b)` 为 `(1,1,2)`、`(2,2,3)`、`(4,4,4)`、`(5,1,5)` 的四组参数。每组先移走参考结果，再逐字节比较两份标准输出和两份结果文件。缺文件、计数不同或驱动未得满分都会使目标失败。
+3. 不提供课程包仍能运行 `make test`。共 15 组检查，包含 5 个单级样例。单级成功后在**运行目录**替换 `.csim_results`，写入以空格分隔的三个十进制数及换行。写入失败时程序报告错误并以非零状态结束。两级模式和格式错误的 trace 都保留已有结果。多进程并发对照请使用不同的运行目录。
 
 ## 4 B 行下的两级缓存边界测试
 

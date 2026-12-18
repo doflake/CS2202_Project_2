@@ -11,6 +11,8 @@ build/
 bin/
 csim
 sim
+.csim_results
+.csim_results.*
 
 # Large memory traces & vendor toolkits
 *.trace

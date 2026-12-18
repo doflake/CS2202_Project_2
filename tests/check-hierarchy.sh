@@ -4,6 +4,11 @@ set -euo pipefail
 simulator=${1:?Usage: bash tests/check-hierarchy.sh /path/to/csim}
 test_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
+simulator=$(realpath "$simulator")
+run_dir=$(mktemp -d)
+trap 'rm -rf -- "$run_dir"' EXIT
+cd "$run_dir"
+
 check() {
     local name=$1 trace=$2 set_bits=$3 ways=$4 l2=$5 expected=$6 actual
     actual=$("$simulator" -s "$set_bits" -E "$ways" -b 2 --l2 "$l2" -t "$trace")
@@ -53,4 +58,22 @@ if "$simulator" -s 1 -E 1 -b 2 --l2 1,2,2 -t <(printf ' L ffffffffffffffff,2\n')
     echo 'FAIL ranges past the address space must be rejected' >&2
     exit 1
 fi
-printf 'PASS invalid hierarchy inputs\n'
+
+# Two-level runs and bad traces must leave the last single-level result alone.
+[[ ! -e .csim_results ]]
+printf '1 2 3\n' > .csim_results
+"$simulator" -s 1 -E 1 -b 2 --l2 1,2,2 -t "$test_dir/direct.trace" >/dev/null
+if "$simulator" -s 1 -E 1 -b 2 -t <(printf ' L 0,1\n L invalid,1\n') >/dev/null 2>&1; then
+    echo 'FAIL invalid single-level trace accepted' >&2
+    exit 1
+fi
+printf '1 2 3\n' | cmp - .csim_results
+rm .csim_results
+mkdir .csim_results
+if "$simulator" -s 1 -E 1 -b 2 -t "$test_dir/direct.trace" >output 2>error; then
+    echo 'FAIL could not publish a result but returned success' >&2
+    exit 1
+fi
+[[ ! -s output ]]
+grep -Fq '.csim_results' error
+printf 'PASS invalid inputs, result isolation and write failure\n'

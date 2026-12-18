@@ -4,7 +4,7 @@
 
 ## 模拟器与正确性
 
-- [x] 实现单级 LRU、写分配。在 WSL2 上，`make test` 通过 15 项回归（含 5 个单级样例），另用 5 个课程 trace × 4 种配置与 `csim-ref` 对照，三项计数全部一致。
+- [x] 实现单级 LRU、写分配。在 WSL2 上，`make test` 通过 15 组回归（含 5 个单级样例）。[课程对照](tests/README.md#课程驱动与参考对照)中 `test-csim` 得到 27/27，另有 5 个 trace × 4 种配置的标准输出和结果文件与 `csim-ref` 全部一致。
 - [x] 实现两级访问和统计。对齐探针的 L1/D1、L2/LL 数据未命中分别为 5、3；跨行、修改指令、共享 LL 的差异均可用 `make test-cachegrind` 复现。
 - [x] 实现逐级 3C。手算用例覆盖首次访问、容量及冲突，三个计数之和等于各级需求未命中数。
 
@@ -29,7 +29,7 @@
 
 | 拟复核人 | 可独立完成的工作 | 可留存的证据 |
 |---|---|---|
-| [叶赵承](rehearsal/叶赵承.md) | 运行 `make test` 与 `make test-cachegrind`，手算跨行和共享末级。 | 说明修改指令 2 对 1 的计数口径及两组未命中差异，附手算和输出。 |
+| [叶赵承](rehearsal/叶赵承.md) | 运行 `make test`、`make test-cachelab` 和 `make test-cachegrind`，手算跨行和共享末级。 | 说明修改指令 2 对 1 的计数口径及两组未命中差异，附手算和输出。 |
 | [葛逸众](rehearsal/葛逸众.md) | 核对归档摘要和两次重采，运行 `make && python3 -B experiments/victim_window.py`。 | 写出 5 / 24 与 9 / 24 的来源。用 161、162 项的命中数验算门槛，解释多出的 21 次主存请求。 |
 | [杨雨轩](rehearsal/杨雨轩.md) | 复算一行 AMAT，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py`。 | 注明两个交点各自的参数，解释去掉 gemm 后的名次，以及 10% 和 11% 两种评分结果。 |
 

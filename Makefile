@@ -3,7 +3,7 @@ CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Wpedantic
 SOURCES = src/csim.c src/cache.c src/threec.c
 HEADERS = src/cache.h src/threec.h
 
-.PHONY: all test test-cachegrind
+.PHONY: all test test-cachelab test-cachegrind
 
 all: build/csim
 
@@ -15,6 +15,9 @@ test: build/csim
 	bash tests/check-reference.sh ./build/csim
 	bash tests/check-hierarchy.sh ./build/csim
 	bash tests/check-victim.sh
+
+test-cachelab: build/csim
+	bash tests/check-cachelab.sh
 
 test-cachegrind: build/csim
 	bash tests/check-cachegrind.sh

@@ -42,7 +42,9 @@ make test
 ./build/csim -s 1 -E 1 -b 2 --l2 1,2,2 -t tests/edge-split.trace
 ```
 
-单级样例输出 `hits:3 misses:4 evictions:2`。两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
+单级样例输出 `hits:3 misses:4 evictions:2`，并在当前目录写入 `.csim_results`，内容为 `3 4 2`。有课程包时运行 `make test-cachelab CACHELAB_ARCHIVE=/path/to/cachelab-handout.tar`，可复跑[原版驱动与 20 组参考对照](tests/README.md#课程驱动与参考对照)。
+
+两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
 
 ## 重放四个内核
 

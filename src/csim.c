@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 typedef struct {
     uint64_t set_bits;
@@ -255,6 +256,26 @@ static bool replay(FILE *input, const char *path, Simulation *sim)
     return ok;
 }
 
+static bool print_summary(const Level *level)
+{
+    // Cache Lab reads this file in the caller's directory. Publish only a complete result.
+    char path[] = ".csim_results.XXXXXX";
+    int fd = mkstemp(path);
+    if (fd < 0) {
+        perror(".csim_results");
+        return false;
+    }
+    int written = dprintf(fd, "%" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
+                          level->hits, level->misses, level->evictions);
+    if (close(fd) != 0 || written < 0 || rename(path, ".csim_results") != 0) {
+        perror(".csim_results");
+        unlink(path);
+        return false;
+    }
+    return printf("hits:%" PRIu64 " misses:%" PRIu64 " evictions:%" PRIu64 "\n",
+                  level->hits, level->misses, level->evictions) >= 0;
+}
+
 static void print_level(const char *name, const Level *level)
 {
     printf("%s accesses:%" PRIu64 " hits:%" PRIu64 " misses:%" PRIu64
@@ -361,8 +382,7 @@ int main(int argc, char **argv)
                    h[MISS_COMPULSORY], h[MISS_CAPACITY], h[MISS_CONFLICT]);
         }
     } else if (ok) {
-        printf("hits:%" PRIu64 " misses:%" PRIu64 " evictions:%" PRIu64 "\n",
-               sim.l1.hits, sim.l1.misses, sim.l1.evictions);
+        ok = print_summary(&sim.l1);
     }
 
     free(sim.victim.blocks);
