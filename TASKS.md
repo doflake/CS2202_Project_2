@@ -25,14 +25,15 @@
 - [ ] 在课程版补齐学号，按证据修订实际贡献、比例和每章主笔。由全组签字或确认。
 - [x] 将 12 月 16 日两次重采、victim 容量诊断、评分复算和程序权重对照同步到[报告](report.pdf)、[9 页放映稿](slides.pdf)、[离线讲稿](submission/slides.html)和[三人排练手册](rehearsal/guide.pdf)。
 - [x] [修订报告](report.pdf)第 5 页给出原版驱动的失败原因和修复结果，第 12 页列出复现命令，第 13 页列出单变量对照、重采排名及临界点反例。原讲稿引用的第 1–12 页顺序不变。
+- [x] 将驱动得分与 20 组自动对照、重采后 50/276 项换位、L1 单变量对照和 0.1442 ns 反例同步到[放映稿](slides.pdf)第 3、4、7、8 页。三份[个人稿](README.md#组内排练)与网页讲稿均含控时、五题自测及复核命令。
 - [ ] 三人真人合练，记录 2:30、5:00 两次实际交接和最终结束时间。目标 7:45 收尾，8:00 停表，另准备约 2 分钟无 AI 问答。
 
 ## 三人复核分工
 
 | 拟复核人 | 可独立完成的工作 | 可留存的证据 |
 |---|---|---|
-| [叶赵承](rehearsal/叶赵承.md) | 运行 `make test`、`make test-cachelab` 和 `make test-cachegrind`，手算跨行和共享末级。 | 说明修改指令 2 对 1 的计数口径及两组未命中差异，附手算和输出。 |
-| [葛逸众](rehearsal/葛逸众.md) | 核对 12 月 16 日的两次重采和 17–18 日的扫描输入，运行 `make && python3 -B experiments/victim_window.py`。 | 写出 5 / 24 与 9 / 24 的来源。用 161、162 项的命中数验算门槛，解释多出的 21 次主存请求。 |
+| [叶赵承](rehearsal/叶赵承.md) | 运行 `make test`、`make test-cachelab` 和 `make test-cachegrind`，手算跨行和共享末级。 | 说明退出码与得分的区别，复核 27/27 和两份输出。手算修改指令与两组未命中差异。 |
+| [葛逸众](rehearsal/葛逸众.md) | 核对 12 月 16 日的两次重采和 17–18 日的扫描输入，运行 `bash experiments/check-stability.sh` 和 `python3 -B experiments/victim_window.py`。 | 区分 5/24、9/24 组计数变化与两批各 50/276 项换位。用 161、162 项的命中数验算门槛，解释多出的 21 次主存请求。 |
 | [杨雨轩](rehearsal/杨雨轩.md) | 复算一行 AMAT，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py`。 | 说明单变量对照和 0.1442 ns 反例，解释去掉 gemm 及 10% 和 11% 两种权重的结果。 |
 
 本次迁移的验证见[迁移记录](CHANGELOG.md)。后续独立核验时，各自用本人账号提交实际新增的记录或修改，在 PR 中列出命令、结果、纠错和证据。复核人按实际阅读和复算情况留下意见。贡献声明引用本人工作及复核记录。

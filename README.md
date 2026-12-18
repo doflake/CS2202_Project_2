@@ -24,11 +24,13 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 | 个人讲稿 | 讲解与复核重点 | 放映页与时间 | 报告依据 |
 |---|---|---|---|
-| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | 模拟器与 3C、victim 交换、四个 Cachegrind 探针 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
-| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
-| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
+| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | victim 交换、test-csim 从 0 到 27 分、20 组对照与跨行计数 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
+| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 开关计数与重采排名、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
+| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | L1 容量和相联度对照、0.1442 ns 反例、程序权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
 
-**合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。下载[离线放映网页](submission/slides.html)后，用方向键翻页，点击“讲稿”查看本页提示。正式展示使用[放映 PDF](slides.pdf)或关掉讲稿再投屏。
+**合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。
+
+下载[离线放映网页](submission/slides.html)后，用方向键翻页。点“讲稿”查看本页的指图提示、口播和报告页码，再展开讲者姓名下的“控时与 5 题自测”。每题先答后看，个人复核命令在末尾。按 Esc 收起讲稿，正式展示可直接使用[放映 PDF](slides.pdf)。
 
 成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。[迁移记录](CHANGELOG.md)列出各阶段的来源与验证结果。
 
