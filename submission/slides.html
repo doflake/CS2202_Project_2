@@ -22,35 +22,70 @@
   .presenting .playbar{gap:6px;font-size:14px}
   .playbar button{padding:6px 8px}
 }
-.cover .team{margin-top:13mm;font-size:19pt;color:#e2f3eb;letter-spacing:.04em}.cover .team span{display:inline-block;margin-right:10mm}.cover .team small{color:#b4d3c7;font-size:13pt;margin-left:2mm}</style><body><section class="cover"><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>叶赵承　·　0:00–0:40</span></div><h1>固定面积下的两级数据缓存设计</h1><p>四个程序等权、主存延迟 80 ns 时，怎样降低平均访存时间？</p><div class="row"><div class="line"><div class="big">8 KiB</div>直接映射 L1</div><div class="line"><div class="big">128 KiB</div>两路 L2，128 B 行</div><div class="line"><div class="big">0.345 ×</div>相对基线的 AMAT</div></div><p class="team"><span>叶赵承<small>模拟与验证</small></span><span>葛逸众<small>重采与 victim 实验</small></span><span>杨雨轩<small>选型与程序权重</small></span></p><footer><span>AMAT 为平均访存时间　/　最终方案关闭 victim cache</span><span>1 / 9</span></footer></section>
+.cover .team{margin-top:13mm;font-size:19pt;color:#e2f3eb;letter-spacing:.04em}.cover .team span{display:inline-block;margin-right:10mm}.cover .team small{color:#b4d3c7;font-size:13pt;margin-left:2mm}
+.checkline{display:flex;align-items:center;gap:7mm;background:#e1eee6;border-left:5px solid #317967;padding:2.5mm 4mm;margin:1mm 0 3mm;font-size:17pt}
+.checkline b{white-space:nowrap;font-size:24pt}.checkline code{font:17pt Consolas,monospace}
+.checkline+.shade+.cap{margin:3.5mm 0 1.5mm}
+.checkline~table :is(th,td){padding:1.5mm 3mm}.checkline~.note{margin-top:3mm}
+.trials{gap:9mm;margin-bottom:2mm}.trials .line{padding:3mm 0}.trials .sub{font-size:17pt}
+.dual{display:grid;grid-template-columns:42fr 58fr;gap:7mm;margin-top:3.5mm}
+.dual>div{border-top:2px solid #93b9a9;padding-top:3mm}.dual h3{font-size:18pt}
+.dual .pair{grid-template-columns:27mm 1fr 41mm;gap:1.5mm;margin:2.7mm 0;font-size:14.5pt}
+.dual .pair small{font-size:12.3pt}.dual .pair i{height:2.4mm}
+.control{font-size:15.3pt}.control th{font-size:13pt}.control :is(td,th){padding:1.65mm 1.8mm;text-align:right;white-space:nowrap}.control :is(td,th):first-child{text-align:left}
+.control tbody tr:first-child{background:#edf4ef}.dual+.note{margin-top:3.1mm}
+.probe{display:grid;grid-template-columns:1fr 1.1fr 1fr;background:#e1eee6;padding:5mm;gap:6mm;margin:6mm 0 4mm}
+.probe .verdict{border-left:1px solid #88aa9d;padding-left:6mm}.probe small{display:block;font-size:15pt;color:#355950}
+.probe strong{font-size:24pt;color:#135c50;display:block;margin-top:1.7mm;font-variant-numeric:tabular-nums}
+@media screen{
+  #notes .practice{border-top:1px solid #aac4b9;padding-top:12px;margin-top:20px;overflow-wrap:anywhere}
+  #notes summary{cursor:pointer;font-size:16px;font-weight:600;color:#155c50;padding:7px 0}
+  #notes .practice p{font-size:15px;margin:8px 0 12px}
+  #notes .practice details{border-top:1px solid #d5e2dc;padding:4px 0}
+  #notes .practice details summary{font-weight:500}
+  #notes .practice code{display:block;padding:10px;white-space:pre-wrap;background:#e6f1ec;font-size:14px;line-height:1.5}
+}
+</style><body><section class="cover"><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>叶赵承　·　0:00–0:40</span></div><h1>固定面积下的两级数据缓存设计</h1><p>四个程序等权、主存延迟 80 ns 时，怎样降低平均访存时间？</p><div class="row"><div class="line"><div class="big">8 KiB</div>直接映射 L1</div><div class="line"><div class="big">128 KiB</div>两路 L2，128 B 行</div><div class="line"><div class="big">0.345 ×</div>相对基线的 AMAT</div></div><p class="team"><span>叶赵承<small>驱动与两级验证</small></span><span>葛逸众<small>重采与 victim</small></span><span>杨雨轩<small>选型与临界点</small></span></p><footer><span>AMAT 为平均访存时间　/　最终方案关闭 victim cache</span><span>1 / 9</span></footer></section>
 <section class=""><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>叶赵承　·　0:40–1:30</span></div><h2>一次 L1 miss 会走到哪一级？</h2><div class="scores"><div><span>每条缓存行先查</span><strong>L1</strong></div>→<div><span>L1 未命中且启用时</span><strong>Victim</strong></div>→<div><span>前级均未命中</span><strong>L2</strong></div>→<div><span>L2 缺失的行</span><strong>主存</strong></div></div><p>A 与 B 映射到 L1 的同一位置，L2 可以同时容纳两块。</p><table><thead><tr><th>访问序列</th><th>A</th><th>B</th><th>A</th><th>B</th></tr></thead><tbody><tr><td>VC 关闭</td><td>主存</td><td>主存</td><td>L2 命中</td><td>L2 命中</td></tr><tr><td>1 项 VC</td><td>主存</td><td>主存</td><td>VC 交换</td><td>VC 交换</td></tr></tbody></table><div class="note">从空缓存开始。两次 victim cache（VC）命中省去两次 L2 查询，主存请求仍为两次。</div><footer><span>访问路径与计数</span><span>2 / 9</span></footer></section>
-<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>叶赵承　·　1:30–2:30</span></div><h2>为什么同一次读取会差一次未命中？</h2>
-<table><thead><tr><th>探针（模拟器 / Cachegrind）</th><th>需求 / 引用</th><th>L1 / D1 未命中</th><th>L2 / LL 未命中</th></tr></thead><tbody>
+<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>叶赵承　·　1:30–2:30</span></div><h2>终端计数都对，test-csim 为什么给零分？</h2>
+<div class="checkline"><b>0/27 → 27/27</b><span>驱动读 <code>.csim_results</code>。单级模拟补写文件后，8 个用例全通过。</span></div>
+<p class="shade">另用 5 份课程 trace × 4 种配置，与 csim-ref 逐字节比较标准输出和结果文件，<b>20/20 一致</b>。</p>
+<div class="cap">两级验证　/　左为模拟器，右为 Cachegrind。单位为次。</div>
+<table><thead><tr><th>探针</th><th>需求 / 引用</th><th>L1 / D1 未命中</th><th>L2 / LL 未命中</th></tr></thead><tbody>
 <tr><td>对齐访问</td><td>6 / 6</td><td>5 / 5</td><td>3 / 3</td></tr>
 <tr><td>跨两个冷块读取</td><td>1 / 1</td><td><b>2 / 1</b></td><td><b>2 / 1</b></td></tr>
 <tr><td>修改指令 M</td><td><b>2 / 1</b></td><td>1 / 1</td><td>1 / 1</td></tr>
 <tr><td>取指与数据争用末级同一组</td><td>3 / 3</td><td>3 / 3</td><td><b>2 / 3</b></td></tr></tbody></table>
-<div class="note">跨行读取仍是一次需求。模拟器逐行查询，Cachegrind 会合并引用。<br>共享末级还会受取指影响。</div>
-<p class="shade">15 项模拟器回归通过。另有 5 份课程 trace × 4 种配置的单级计数与 csim-ref 一致。</p><footer><span>计数口径与参考验证</span><span>3 / 9</span></footer></section>
-<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>葛逸众　·　2:30–3:20</span></div><h2>行数相同，两轮重采都改变了计数</h2><table><thead><tr><th>内核</th><th>输入</th><th>归档记录数</th><th>要观察的模式</th></tr></thead><tbody><tr><td>gemm</td><td>SMALL</td><td>1,348,201</td><td>矩阵行块重用</td></tr><tr><td>jacobi-2d</td><td>SMALL</td><td>3,717,128</td><td>二维模板反复扫描</td></tr><tr><td>nussinov</td><td>SMALL</td><td>2,996,115</td><td>三角动态规划、不规则索引</td></tr><tr><td>mvt</td><td>MEDIUM</td><td>960,801</td><td>同一矩阵按行、列遍历</td></tr></tbody></table>
-<div class="note">24 组开关对照里，两轮重采分别改变了 <b>5 组</b>和 <b>9 组</b>计数。<br>第二轮只改 nussinov 的两条地址，就能重现这个程序的六组差异。</div>
-<p class="shade">只保留计算内核的访存。所有候选均校验 SHA-256，重放同一批归档。</p><footer><span>四个内核与两轮独立重采</span><span>4 / 9</span></footer></section>
+<div class="note">跨行读取仍是一次需求。模拟器逐行统计两次未命中，Cachegrind 合并为一次。</div><footer><span>单级驱动须检查实际得分，退出码为 0 也可能失分　/　15 组本地回归通过</span><span>3 / 9</span></footer></section>
+<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>葛逸众　·　2:30–3:20</span></div><h2>重采后排名有变，六个情景各自的首选没变</h2><table><thead><tr><th>内核</th><th>输入</th><th>归档记录数</th><th>要观察的模式</th></tr></thead><tbody><tr><td>gemm</td><td>SMALL</td><td>1,348,201</td><td>矩阵行块重用</td></tr><tr><td>jacobi-2d</td><td>SMALL</td><td>3,717,128</td><td>二维模板反复扫描</td></tr><tr><td>nussinov</td><td>SMALL</td><td>2,996,115</td><td>三角动态规划、不规则索引</td></tr><tr><td>mvt</td><td>MEDIUM</td><td>960,801</td><td>同一矩阵按行、列遍历</td></tr></tbody></table>
+<div class="row trials"><div class="line"><h3>12 月 16 日　开关对照</h3><p class="sub">两轮各测 24 组，分别有 <b>5 组和 9 组</b>计数变化。操作和长度相同，部分地址改变。</p></div>
+<div class="line"><h3>12 月 17、18 日　重新排名</h3><p class="sub">主存 80 ns，长行不加价。两批各重排 276 个配置，各有 <b>50 个配置</b>改变名次。</p></div></div>
+<p class="shade">每批共 9,022,245 条记录。所有配置使用同批输入和同批基线。正式评分仍用首次归档。</p><footer><span>工作负载与重采　/　报告第 10 页表 9、第 13 页表 15</span><span>4 / 9</span></footer></section>
 <section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>葛逸众　·　3:20–4:15</span></div><h2>mvt 冲突多，16 项 victim 却只命中 49 次</h2><p class="legend">基线 L1 各类 miss 占比　<span style="color:#386e60">■ 强制</span>　<span style="color:#76a794">■ 容量</span>　<span style="color:#bf672c">■ 冲突</span></p><div class="chartrow"><b>gemm</b><div class="stack"><i style="background:#386e60;width:4.234104716412373%"></i><i style="background:#76a794;width:95.76589528358762%"></i><i style="background:#bf672c;width:0%"></i></div><span>0% 冲突</span></div><div class="chartrow"><b>jacobi-2d</b><div class="stack"><i style="background:#386e60;width:1.264946389476245%"></i><i style="background:#76a794;width:98.73505361052375%"></i><i style="background:#bf672c;width:0%"></i></div><span>0% 冲突</span></div><div class="chartrow"><b>nussinov</b><div class="stack"><i style="background:#386e60;width:2.2480694060444275%"></i><i style="background:#76a794;width:95.3608542282391%"></i><i style="background:#bf672c;width:2.3910763657164646%"></i></div><span>2.4% 冲突</span></div><div class="chartrow"><b>mvt</b><div class="stack"><i style="background:#386e60;width:10.636583824768323%"></i><i style="background:#76a794;width:10.530749789385004%"></i><i style="background:#bf672c;width:78.83266638584668%"></i></div><span>79% 冲突</span></div>
 <div class="row"><div class="line"><h3>基线 L1 的冲突占比约为 79%</h3><p class="sub">L1 共未命中 189,920 次，<br>其中 149,719 次来自组冲突。</p></div><div class="line"><h3>拦下一半重复未命中要 162 项</h3><p class="sub">排除首次访问，剩 169,719 次。<br>161 → 162 项，多命中 20,027 次。</p></div></div>
 <p class="shade">超过 16 项的实验只用于测重用间隔，未标定面积与时延，未参与选型。</p><footer><span>基线 L1 的 3C 分类与 victim 容量实验</span><span>5 / 9</span></footer></section>
 <section class=""><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>葛逸众　·　4:15–5:00</span></div><h2>省下的 L2 查询抵不过 victim 的开销</h2><table><thead><tr><th>16 项 VC，固定 small 几何</th><th>gemm</th><th>jacobi-2d</th><th>nussinov</th><th>mvt</th></tr></thead><tbody><tr><td>拦下的 L2 查询（次）</td><td>0</td><td>0</td><td>1,519</td><td>47</td></tr><tr><td>主存请求减少（次）</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table><div class="row"><div class="line"><div class="big">2.24%</div><p class="sub">nussinov 实际命中率。共查 67,673 次，命中 1,519 次。</p></div><div class="line"><div class="big">34.68%</div><p class="sub">假设交换免费，串行查询至少要达到这一命中率才能回本。</p></div></div><p class="shade">基线加 VC 会超预算。small 采用 16 KiB 四路 L1、128 KiB 八路 L2、64 B 行。</p><footer><span>增强开关对照</span><span>6 / 9</span></footer></section>
-<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>杨雨轩　·　5:00–6:00</span></div><h2>276 个合规设计中，8 KiB L1 靠低时延胜出</h2>
-<p class="sub">32 nm CACTI 面积预算为 1.226686 mm²。388 个候选中，80 个超预算，32 个无可行阵列。</p>
-<div class="cap">主存 80 ns。各程序的 AMAT 除以各自的基线值，再取等权几何平均。</div><div class="bars"><div class="key"><b>■ 基线</b>　<strong>■ 所选</strong>　<span>各行共用 0–5 ns 刻度</span></div><div class="pair"><span>gemm</span><div><i style="width:23.07%"></i><i style="width:5.76%"></i></div><small>1.153 → 0.288 ns</small></div><div class="pair"><span>jacobi-2d</span><div><i style="width:22.04%"></i><i style="width:8.64%"></i></div><small>1.102 → 0.432 ns</small></div><div class="pair"><span>nussinov</span><div><i style="width:21.19%"></i><i style="width:6.92%"></i></div><small>1.059 → 0.346 ns</small></div><div class="pair"><span>mvt</span><div><i style="width:91.02%"></i><i style="width:40.13%"></i></div><small>4.551 → 2.006 ns</small></div></div>
-<div class="note">L1 单次查询耗时从 <b>1.007 ns</b> 降到 <b>0.207 ns</b>。<br>8 KiB 直接映射 L1 配 128 KiB 两路 L2 和 128 B 行，占预算 23.46%。</div>
-<p class="shade">用 50 位十进制精度复算 6,624 个 AMAT，1,656 个名次全部一致。</p><footer><span>面积预算与平均访存时间　/　80 ns 的测量出处见报告第 12 页</span><span>7 / 9</span></footer></section>
-<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>杨雨轩　·　6:00–6:50</span></div><h2>主存变慢和回填变慢，换位的方案不同</h2>
-<table><thead><tr><th>改变的条件</th><th>其余假设</th><th>排名交点</th><th>谁换位</th></tr></thead><tbody>
-<tr><td>主存延迟</td><td>长行不额外计费</td><td><b>47.21 ns</b></td><td>第 3、4 名</td></tr>
-<tr><td>L2 → L1 回填<br>每多 64 B 的代价</td><td>主存 80 ns，每多 64 B<br>主存端另加 4 ns</td><td><b>0.144246 ns</b></td><td>第 1、2 名</td></tr></tbody></table>
-<div class="row"><div class="line"><h3>只调整主存延迟</h3><p class="sub">40、80、120、160 ns 四点首选相同。<br>换位的是 8 KiB 直映配四路 L2 和<br>16 KiB 两路配两路 L2。</p></div>
-<div class="line"><h3>再提高片上回填代价</h3><p class="sub">每多 64 B 加 1 ns，原首选降到第 70。<br>16 KiB 两路 L1 需要的回填更少，<br>升到第一。</p></div></div>
-<p class="shade">片上传输和主存端的附加代价均为试算假设。每次都重排 276 个候选。</p><footer><span>主存延迟与长行回填代价</span><span>8 / 9</span></footer></section>
+<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>杨雨轩　·　5:00–6:00</span></div><h2>为什么 L1 未命中少了，mvt 反而更慢？</h2>
+<p class="sub">32 nm CACTI 预算 1.226686 mm²，388 组中有 <b>276 组</b>合规。主存 80 ns，长行不加价。</p>
+<div class="dual"><div><h3>四个程序的 AMAT</h3><div class="bars"><div class="key"><b>■ 基线</b>　<strong>■ 首选</strong>　<span>共用 0–5 ns 刻度</span></div><div class="pair"><span>gemm</span><div><i style="width:23.07%"></i><i style="width:5.76%"></i></div><small>1.153 → 0.288 ns</small></div><div class="pair"><span>jacobi-2d</span><div><i style="width:22.04%"></i><i style="width:8.64%"></i></div><small>1.102 → 0.432 ns</small></div><div class="pair"><span>nussinov</span><div><i style="width:21.19%"></i><i style="width:6.92%"></i></div><small>1.059 → 0.346 ns</small></div><div class="pair"><span>mvt</span><div><i style="width:91.02%"></i><i style="width:40.13%"></i></div><small>4.551 → 2.006 ns</small></div></div>
+</div>
+<div><h3>mvt 只改 L1 容量或相联度</h3>
+<p class="cap">时间单位为 ns，未命中按次计。末列为四程序综合名次。</p>
+<table class="control"><thead><tr><th>L1</th><th>命中时间</th><th>未命中</th><th>AMAT</th><th>名次</th></tr></thead><tbody>
+<tr><td><b>8 KiB 直映</b></td><td><b>0.206846</b></td><td><b>223,099</b></td><td><b>2.006</b></td><td><b>1</b></td></tr>
+<tr><td>16 KiB 直映</td><td>0.249401</td><td>189,462</td><td>2.028</td><td>2</td></tr>
+<tr><td>8 KiB 两路</td><td>0.312414</td><td>181,217</td><td>2.089</td><td>19</td></tr></tbody></table>
+<p class="cap">固定 128 KiB 两路 L2、128 B 行，关闭 victim。</p></div></div>
+<div class="note">容量翻倍后，mvt 少查 <b>33,637 次</b> L2。平均每次需求省下 <b>0.021 ns</b>，但 L1 多花 <b>0.043 ns</b>。<br>只改为两路时，L1 更慢，主存请求还多了 <b>32 次</b>。</div>
+<footer><span>四程序相对 AMAT 取等权几何平均　/　50 位十进制复核 6,624 个 AMAT、1,656 个名次</span><span>7 / 9</span></footer></section>
+<section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>杨雨轩　·　6:00–6:50</span></div><h2>交点移动一点，首选就可能改变</h2>
+<p class="sub">每次只改一项延迟，重排 276 个候选。80 ns 取自公开测量的近似值。</p>
+<table><thead><tr><th>调整的代价</th><th>首次归档</th><th>12 月 17 日</th><th>12 月 18 日</th><th>换位对象</th></tr></thead><tbody>
+<tr><td>主存延迟</td><td>47.20872 ns</td><td>47.19811 ns</td><td>47.19915 ns</td><td>第 3、4 名</td></tr>
+<tr><td>片上回填每多 64 B</td><td><b>0.144246 ns</b></td><td><b>0.144148 ns</b></td><td><b>0.144150 ns</b></td><td><b>第 1、2 名</b></td></tr></tbody></table>
+<p class="cap">第一行长行不加价。第二行固定主存 80 ns，主存端每多传 64 B 加 4 ns。</p>
+<div class="probe"><div><small>片上每多回填 64 B 加</small><strong>0.1442 ns</strong></div><div class="verdict"><small>归档　低于原交点</small><strong>8 KiB 直接映射</strong></div><div class="verdict"><small>两批重采　高于新交点</small><strong>16 KiB 两路</strong></div></div>
+<p class="shade">16 KiB 两路需要的回填更少。补测点在六种常规情景之外，附加代价均为试算假设。</p><footer><span>主存 40、80、120、160 ns 四点首选一致　/　报告第 9、12、13 页</span><span>8 / 9</span></footer></section>
 <section><div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>杨雨轩　·　6:50–7:45</span></div><h2>去掉 gemm，原首选从第一降到第八</h2>
 <p class="sub">主存 80 ns，长行不加价。每次去掉一个程序，其余三个等权。</p>
 <table><thead><tr><th>去掉的程序</th><th>首选 L1</th><th>首选 L2</th><th>原首选名次</th></tr></thead><tbody>
@@ -59,15 +94,48 @@
 <tr><td>jacobi-2d 或 nussinov</td><td>8 KiB 直接映射</td><td>128 KiB 两路</td><td>第 1</td></tr></tbody></table>
 <div class="note">其余三个程序平分剩余权重。gemm 占 <b>10%</b> 时，16 KiB 两路胜出。<br>占 <b>11%</b> 时，8 KiB 直接映射重回第一。</div>
 <p class="pclose"><b>四程序等权时，选 8 KiB 直接映射 L1、128 KiB 两路 L2、128 B 行，关闭 VC。</b></p><footer><span>选型取决于回填代价和程序权重</span><span>9 / 9</span></footer></section>
-<template><strong>叶赵承　·　0:00–0:40</strong><h2>固定面积下，缓存越大越好吗？</h2><p class="pointer">指封面三组数字，读到 0.345 倍时停一拍。</p><p>大家好，我们是第 2 组。面积固定时，该选容量大的缓存，还是每次查询更快的缓存？我们比较了四个程序的访存表现。主存取八十纳秒，四个程序等权时，八 K 直接映射一级缓存搭配一百二十八 K 两路二级缓存胜出。综合访存时延约为基线的零点三四五倍。先看每次访问的时间花在哪。</p><small>报告依据　第 5 页摘要、第 8 页图 1</small></template>
-<template><strong>叶赵承　·　0:40–1:30</strong><h2>两块交替访问时，victim 省了哪一步？</h2><p class="pointer">按顺序指 A、B、A、B，在第三次访问处停一下，再对照上下两行。</p><p>两个块争一级缓存的同一个位置，二级能放下两个。冷启动时先读 A，再读 B，两次都要去主存。第三次又要读 A，它被 B 挤出去了。关掉 victim，就得去二级找。加一项 victim，保存刚被挤走的块。A 还在里面，就把它和 B 交换。第四次读 B，又能换回来。两种情况都去了两次主存。打开 victim 省了两次二级查询。</p><small>报告依据　第 5 页访问路径、第 7 页表 7</small></template>
-<template><strong>叶赵承　·　1:30–2:30</strong><h2>同一条读取为什么会差一次未命中？</h2><p class="pointer">先指对齐行，再指跨行与共享末级。左边为模拟器，右边为 Cachegrind。</p><p>怎样确认计数可信？单级缓存先跑了二十组参考对照，命中、未命中和驱逐数都一致。再用四个小程序和 Cachegrind 比。对齐访问的结果一致，一级五次、二级三次未命中。再看第二行，一次读取跨过两条冷缓存行。模拟器计两次未命中，工具合并为一次。算平均时间时，这条读取仍只算一个原始需求。最后一行，工具的末级缓存还要放指令，数据多了一次未命中。请葛逸众讲输入的影响。</p><small>报告依据　第 3 页手算、第 5 页表 3</small></template>
-<template><strong>葛逸众　·　2:30–3:20</strong><h2>行数相同，为什么还要固定归档？</h2><p class="pointer">扫过右列的访问模式，再指下方 5 组、9 组和两条地址。</p><p>四个程序分别覆盖矩阵乘法、邻域扫描、三角动态规划和行列混访。最后一个放大到中等规模，让二级缓存也有容量压力。我们只采集计算内核的访存。两次重采行数都一样，可二十四组对照里，先后有五组、九组计数变了。第二轮动态规划程序里，只改两条落到相邻缓存行的地址，就能重现它的六组差异。所以正式排名统一重放首次归档。</p><small>报告依据　第 6 页表 4、第 10 页表 9</small></template>
-<template><strong>葛逸众　·　3:20–4:15</strong><h2>冲突很多，为什么 16 项还不够？</h2><p class="pointer">指基线 L1 的橙色部分，对照 mvt 的 79%、49 次和 162 项。</p><p>先看基线一级缓存。第一次见到一个块，算强制未命中。以后再没找到，就查同容量的全相联对照。对照也找不到，算容量问题。对照找得到，才算组冲突。看最下面的 mvt，近百分之七十九属于冲突。可十六项 victim 只命中四十九次。要拦下一半重复未命中，得扩到一百六十二项。许多块再次用到时，早已离开小缓存。大容量只用来找原因。</p><small>报告依据　第 6 页表 5、第 10 页表 10</small></template>
-<template><strong>葛逸众　·　4:15–5:00</strong><h2>满足面积预算时，能用命中抵消查询开销吗？</h2><p class="pointer">点明换成 small。并排指 2.24% 和 34.68%，在 5:00 前交接。</p><p>基线直接加 victim 会超预算，所以换成这套较小的缓存。十六项时，动态规划程序省了一千五百多次二级查询，四个程序都没少去主存。一级没命中就要查 victim，查到才省一次二级查询。实际命中率是百分之二点二四，即使交换免费，也要接近百分之三十五才回本。所以关掉它。下面请杨雨轩讲选型。</p><small>报告依据　第 7 页表 6–7</small></template>
-<template><strong>杨雨轩　·　5:00–6:00</strong><h2>为什么更小的一级缓存反而胜出？</h2><p class="pointer">指面积筛选结果、mvt 两根条，再指出 L1 查询时延与复算结果。</p><p>我们用三十二纳米工艺估算面积和时延。排除超预算和无可行阵列的组合，剩下两百七十六种。把每级查询次数乘上单次耗时，加上主存开销，再除以原始需求数，就是平均访存时间。四个程序各自除以基线，再取等权几何平均。看最下面，mvt 从四点五五纳秒降到约两纳秒。关键在一级缓存，每次访问都要查它。八 K 方案把单次耗时从约一纳秒降到零点二一纳秒。高精度复算也核对了六种情景的全部名次。</p><small>报告依据　第 8 页图 1、表 8，第 11 页评分复核</small></template>
-<template><strong>杨雨轩　·　6:00–6:50</strong><h2>两个交点分别改变了谁的名次？</h2><p class="pointer">先读主存一行，再读回填一行。分开说两项的单位和前提。</p><p>八十纳秒来自公开测量的近似值。只改主存延迟，四十到一百六十纳秒的四个测试点，第一名都相同。四十七点二一纳秒附近，交换的是第三和第四名。再做另一组试算。主存固定八十纳秒，每多传六十四字节，主存端加四纳秒。接着提高二级到一级的回填成本。每多传六十四字节加到约零点一四四纳秒时，前两名就换位。因为八 K 方案需要更多次回填。</p><small>报告依据　第 9 页图 2、第 12 页主存延迟出处</small></template>
-<template><strong>杨雨轩　·　6:50–7:45</strong><h2>去掉一个程序，还会做同样的选择吗？</h2><p class="pointer">指去掉 gemm 和 mvt 两行，再落到 10% 与 11%。停在本页进入问答。</p><p>回到八十纳秒、长行不加价的模型。每次去掉一个程序，剩下三个等权。去掉矩阵乘法，原首选从第一掉到第八，十六 K 两路方案胜出。去掉 mvt，原首选只退到第二。矩阵乘法的权重从百分之十调到百分之十一，其余三个均分，八 K 就能夺回第一。四个程序等权时，我们选八 K 直接映射，关闭 victim。换平台或换程序，先核对回填成本和程序权重。谢谢大家。</p><small>报告依据　第 11 页表 11–12</small></template>
+<template><strong>叶赵承　·　0:00–0:40</strong><h2>固定面积下，缓存越大越好吗？</h2><p class="pointer">指封面三组数字。说到 0.345 倍时停一拍。</p><p>大家好，我们是第 2 组。面积固定时，该选容量更大的缓存，还是每次查询更快的缓存？主存延迟取八十纳秒，四个程序等权时，我们选八 K 直接映射的一级缓存，配一百二十八 K 两路二级缓存。综合访存时延约为基线的零点三四五倍。先看一次访问的时间花在哪。</p><small>报告依据　第 5 页摘要、第 8 页图 1</small></template>
+<template><strong>叶赵承　·　0:40–1:30</strong><h2>两块交替访问，victim 省了哪一步？</h2><p class="pointer">顺着 A、B、A、B 指到第三次访问，再对照上下两行。</p><p>两个块争一级缓存的同一个位置，二级能放下两个。冷启动时先读 A，再读 B，两次都要去主存。第三次读 A，它已被 B 挤走。关掉 victim，就得去二级找。加一项 victim，保存刚被挤走的块，A 还在里面，就把它和 B 交换。第四次读 B，又能换回来。两种情况都去了两次主存，打开 victim 省了两次二级查询。</p><small>报告依据　第 5 页访问路径、第 7 页表 7</small></template>
+<template><strong>叶赵承　·　1:30–2:30</strong><h2>终端计数都对，为什么还得了零分？</h2><p class="pointer">先指 0/27 到 27/27，再指跨行读取的 2 对 1。把“得分”和“20 组对照”分开讲。</p><p>我们遇到一个怪事。终端里命中、未命中和驱逐数都对，课程驱动却给了零分，退出码还显示成功。原来驱动读的是结果文件，我们只打印到了屏幕。补写文件后拿到二十七分满分。现在脚本会查实际得分，再用二十组输入逐字节核对两份输出。两级缓存则用 Cachegrind 对照。对齐时两边一致。一次读跨两个冷块，模拟器逐行计两次未命中，工具合并成一次。接下来请葛逸众讲输入的影响。</p><small>报告依据　第 3 页跨行手算、第 5 页驱动和表 3</small></template>
+<template><strong>葛逸众　·　2:30–3:20</strong><h2>重采以后，哪些名次会变？</h2><p class="pointer">先指四个内核，再分清 16 日的开关计数与 17、18 日的排名。50 是换位的配置数。</p><p>我们只采集计算内核，覆盖矩阵乘法、邻域扫描、三角动态规划和行列混访。重采后操作和长度一样，地址却会变。十六日两轮开关实验，二十四组中分别有五组、九组计数改变。随后另采两批，各自重排两百七十六个配置。主存八十纳秒、长行不加价时，两批各有五十个配置换位。六个常规情景各自的第一名都没变。</p><small>报告依据　第 6 页表 4、第 10 页表 9、第 13 页表 15</small></template>
+<template><strong>葛逸众　·　3:20–4:15</strong><h2>为什么 16 项 victim 只命中 49 次？</h2><p class="pointer">指基线 mvt 的橙色部分，从 79% 冲突读到 49 次命中，再指 162 项。</p><p>先看基线一级缓存。第一次见到一个块，算强制未命中。以后再没找到，就看同容量的全相联对照。对照也找不到，算容量问题。对照找得到，才算组冲突。最下面的 mvt，近百分之七十九属于冲突。可十六项 victim 只命中四十九次。要拦下一半重复未命中，得扩到一百六十二项。许多块再次用到时，早已离开小缓存。大容量只用来找原因。</p><small>报告依据　第 6 页表 5、第 10 页表 10</small></template>
+<template><strong>葛逸众　·　4:15–5:00</strong><h2>满足面积预算时，victim 能回本吗？</h2><p class="pointer">切换到 small 布局，比较 2.24% 与 34.68%。5:00 前交接。</p><p>基线加 victim 会超预算，我们把两级都缩小。十六项时，动态规划程序省了一千五百多次二级查询，主存请求没变。一级没命中就要查 victim，查到才能省一次二级查询。实际命中率只有百分之二点二四，回本要接近百分之三十五。所以关掉它。请杨雨轩讲选型。</p><small>报告依据　第 7 页表 6–7</small></template>
+<template><strong>杨雨轩　·　5:00–6:00</strong><h2>未命中少了，为什么反而更慢？</h2><p class="pointer">先指筛选结果，再沿表格第一行分别对照第二、三行。最后指 0.043 和 0.021 ns。</p><p>我们用三十二纳米工艺估算面积和时延，筛出两百七十六个合规配置。把各级查询和主存的总耗时除以原始需求数，得到平均访存时间。四个程序各自除以基线，再取几何平均。看 mvt，固定二级缓存和行大小。一级容量翻倍，少了三万多次未命中，平均每次需求只省下约零点零二纳秒。可每次都得查一级，代价多了约零点零四纳秒。只改成两路也更慢。所以八 K 直接映射胜出。</p><small>报告依据　第 8 页图 1 和表 8、第 11 页评分复核、第 13 页表 14</small></template>
+<template><strong>杨雨轩　·　6:00–6:50</strong><h2>重采能让第一名换人吗？</h2><p class="pointer">先区分两行的换位对象，再指三批交点。读准补测点 0.1442 ns，说明它在六个情景之外。</p><p>只改主存延迟，四十七点二一纳秒附近换的是第三和第四名。再固定主存八十纳秒，每多传六十四字节，主存端加四纳秒。此时提高片上回填成本，前两名会互换。重采后，交点略微左移。我们在新旧交点之间取零点一四四二纳秒补测。归档选八 K 直接映射，两批重采都选十六 K 两路，因为它要回填的次数更少。</p><small>报告依据　第 9 页图 2、第 12 页延迟出处、第 13 页临界点反例</small></template>
+<template><strong>杨雨轩　·　6:50–7:45</strong><h2>去掉一个程序，还会做同样的选择吗？</h2><p class="pointer">回到无附加代价的主模型。指去掉 gemm 和 mvt 两行，再指 10% 与 11%。停在本页。</p><p>回到八十纳秒、长行不加价的模型。去掉矩阵乘法，其余三个程序等权，原首选从第一掉到第八。去掉 mvt，则退到第二。只把矩阵乘法的权重从百分之十调到百分之十一，剩余权重均分，八 K 就能夺回第一。四程序等权时，我们选八 K 直接映射，关闭 victim。换平台看回填成本，换程序看权重。谢谢大家。</p><small>报告依据　第 11 页表 11–12</small></template>
+<div id="practice" hidden>
+<details class="practice"><summary>叶赵承 · 控时与 5 题自测</summary>
+<p><b>模拟器与正确性验证</b>　0:40 演示 A、B 交换，1:30 讲驱动和探针，2:30 交给葛逸众。</p>
+<p><b>赶时间时</b>　略过第四次访问与共享末级，保留零分原因和跨行例子。直接说“补上结果文件就拿到了满分。一次需求仍能查两行。请葛逸众讲输入。”</p>
+<p>先自己回答，再展开核对。课堂问答约 2 分钟。</p>
+<details><summary>1　终端计数全对，test-csim 为什么还给零分？</summary><p>驱动从当前目录读 .csim_results，缺文件时也可能正常退出。单级成功后写入命中、未命中和驱逐数。脚本查 8 例得分，再逐字节比较 20 组标准输出和结果文件。</p></details>
+<details><summary>2　跨行读取算几次？修改指令呢？</summary><p>行长 4 B。先读地址 0，再从地址 3 读两字节，共 2 个需求、3 次 L1 查询、2 次 L2 查询。修改指令 M 先读后写，算两个需求。Cachegrind 计一个引用。</p></details>
+<details><summary>3　为什么共享末级是 2 对 3？</summary><p>本模型只模拟数据。Cachegrind 还把指令放入共享末级，取指会挤走同组数据，后续读取多一次未命中。两条冷行的跨行读取则是模拟器 2 次、工具 1 次。</p></details>
+<details><summary>4　逐级 3C 会漏计或重复吗？</summary><p>每级按实际到达的行查询更新已见块集合和同容量全相联 LRU，包括命中。真实未命中时，先判首次，再看全相联是否命中。每级三类之和等于该级未命中数。</p></details>
+<details><summary>5　怎么核对 victim 的交换路径？</summary><p>开启时，L2 查询数 = L1 未命中数 − victim 命中数。A、B、A、B 的一项 victim 省两次 L2 查询，主存请求仍为两次。实际程序还会改变 L2 的替换顺序。</p></details>
+<p><b>个人复核</b></p><code>make test &amp;&amp; make test-cachelab &amp;&amp; make test-cachegrind</code><p>把课程包 cachelab-handout.tar 放在仓库上一级。确认 15 组回归、27/27、20/20 以及四个探针。两级和非法输入不得改写旧结果。</p></details>
+<details class="practice"><summary>葛逸众 · 控时与 5 题自测</summary>
+<p><b>重采、3C 与 victim 对照</b>　接叶赵承。3:20 切到 3C，4:15 切到 small 对照，5:00 交给杨雨轩。</p>
+<p><b>赶时间时</b>　略过四种模式的列举。保留 50 项换位和 162 项门槛。直接说“六个情景各自的首选没变，victim 收益不足。请杨雨轩讲临界点。”</p>
+<p>先自己回答，再展开核对。课堂问答约 2 分钟。</p>
+<details><summary>1　5 / 24、9 / 24 和 50 / 276 能放在一起比吗？</summary><p>12 月 16 日两轮测四个程序、两套布局和三档 VC，分别有 5、9 组计数改变。17、18 日另两批各排 276 个候选。在 80 ns 无附加代价时，各有 50 个配置变动，最多移 9 名。</p></details>
+<details><summary>2　行数一样，为什么还要验摘要？</summary><p>每批 9,022,245 条记录，操作和长度相同，地址偏移会改变组映射。16 日第二轮只替换 nussinov 中起始行变化的两条地址就重现六组差异。17、18 日各有 1,104 行扫描计数，分别改变 526、273 行。</p></details>
+<details><summary>3　六个情景都选同一个方案吗？</summary><p>每个情景与它自己的归档比较。前五个首选 8 KiB 直接映射，80 / 4 / 1 选 16 KiB 两路。0.1442 ns 是另测的临界点。每批按各自的 i7 基线归一化。</p></details>
+<details><summary>4　为什么是 49 次、47 次和 162 项？</summary><p>16 项 VC 在基线 mvt 命中 49 次，small 命中 47 次。基线重复未命中有 169,719 次，排除首次访问。161 项命中 75,105 次，162 项命中 95,132 次，首次过半。</p></details>
+<details><summary>5　2.24% 和 34.68% 各怎么算？</summary><p>small 的 nussinov 中，1,519 ÷ 67,673 是实际命中率。主存请求不变、交换免费时，回本需 0.3809 ÷ 1.09833。162 项仅用于诊断，改变 L2 替换顺序后，基线 mvt 多了 21 次主存请求。</p></details>
+<p><b>个人复核</b></p><code>bash experiments/check-stability.sh
+python3 -B experiments/victim_window.py</code><p>安装 zstd。对照两批的 12 行排名摘要，区分计数、换位和首选。再复算 161、162 项的命中差。</p></details>
+<details class="practice"><summary>杨雨轩 · 控时与 5 题自测</summary>
+<p><b>L1 单变量对照与选型边界</b>　接葛逸众。6:00 讲交点，6:50 回到程序权重，7:45 结束，8:00 停表。</p>
+<p><b>赶时间时</b>　只讲容量翻倍的一笔账。保留 0.1442 ns 反例，最后只讲去掉 gemm。直接说“四程序等权选八 K 直接映射。换平台看回填成本，换程序看权重。谢谢。”</p>
+<p>先自己回答，再展开核对。课堂问答约 2 分钟。</p>
+<details><summary>1　怎么从 388 组选出第一名？</summary><p>32 nm 下预算 1.226686 mm²。排除 80 组超预算和 32 组无阵列，剩 276 组。单程序总时延除以原始需求数，再相对本程序基线取四项几何平均。首选占预算 23.46%，得分 0.34456。</p></details>
+<details><summary>2　容量翻倍和改为两路，各多花多少时间？</summary><p>固定 128 KiB 两路 L2、128 B 行，关闭 VC。mvt 有 960,801 次需求。容量翻倍少查 33,637 次 L2，每次需求净增 0.021873 ns。改两路少查 41,882 次，但多 32 次主存请求，净增 0.082481 ns。</p></details>
+<details><summary>3　两个交点分别改变哪一对名次？</summary><p>只改主存延迟，在 47–48 ns 二分，第三、四名互换。另固定主存 80 ns，每多 64 B 主存端加 4 ns，片上在 0.14–0.15 ns 二分，前两名互换。80 ns 取自公开测量，附加代价为假设。</p></details>
+<details><summary>4　为什么偏选 0.1442 ns 补测？</summary><p>它位于归档的 0.144246 ns 与两次重采的 0.144148、0.144150 ns 之间。归档选 8 KiB 直接映射，重采选 16 KiB 两路。仅 jacobi-2d 后者就把 L2 查询从 1,279,523 次减至 80,243 次。</p></details>
+<details><summary>5　去掉 gemm 和把权重降到 10% 有何区别？</summary><p>去掉后其余三个等权，原首选降至第 8。保留 gemm，余下权重均分时，下界约 10.36485%。取 10% 是 16 KiB 两路胜出，取 11% 是 8 KiB 直接映射胜出。正式评分各占 25%。</p></details>
+<p><b>个人复核</b></p><code>python3 -B experiments/check_amat.py &amp;&amp; python3 -B experiments/sensitivity.py</code><p>用 50 位十进制复核 6,624 个 AMAT 和 1,656 个名次。与葛逸众核对两批补测，解释 47.2 ns 和 0.1442 ns 的区别。</p></details>
+</div>
 <aside id="notes" aria-label="本页排练讲稿" tabindex="0" hidden></aside>
 <nav class="playbar" aria-label="幻灯片放映">
   <button id="prev" type="button">上一页</button>
@@ -99,7 +167,8 @@ function show() {
   current = Number.isInteger(index) ? Math.max(0, Math.min(pages.length - 1, index)) : 0;
   pages.forEach((page, n) => page.classList.toggle("current", n === current));
   if (!notes.hidden) {
-    notes.replaceChildren(scripts[current].content.cloneNode(true));
+    const practice = document.getElementById("practice").children[Math.floor(current / 3)];
+    notes.replaceChildren(scripts[current].content.cloneNode(true), practice.cloneNode(true));
     notes.scrollTop = 0;
   }
   previous.disabled = current === 0;
@@ -136,7 +205,7 @@ document.addEventListener("keydown", e => {
     toggle.focus();
     return;
   }
-  if (e.target === notes || e.altKey || e.ctrlKey || e.metaKey || (e.key === " " && e.target.tagName === "BUTTON")) return;
+  if (notes.contains(e.target) || e.altKey || e.ctrlKey || e.metaKey || (e.key === " " && e.target.tagName === "BUTTON")) return;
   if (["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)) go(current + 1);
   else if (["ArrowLeft","ArrowUp","PageUp"].includes(e.key)) go(current - 1);
   else if (e.key === "Home") go(0);
