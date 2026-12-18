@@ -13,6 +13,7 @@
 - [x] 选至少四个 PolyBench 程序并采集内核 trace（三个 SMALL，mvt 为 MEDIUM）。验收：记录 dataset、编译参数和采集命令；每个程序的各候选配置重放同一份 trace。
 - [x] 取得 32 nm CACTI 基线预算和两套 64 B 几何的 0/8/16 项 victim 对照，保留 [标定输出](experiments/cacti-output/) 和 [24 组计数](experiments/results.csv)。
 - [x] 用 CACTI 验证基线面积并扫描容量、块大小、相联度。验收：保留参数、面积、各级 hit time、主存延迟来源和逐程序 AMAT；写明跨程序排序口径并呈现逐程序结果。
+- [x] [单变量对照](experiments/DESIGN.md#容量与相联度的单变量对照)固定 L2、行大小和延迟，解释 mvt 的未命中和 AMAT 变化。两批[重采排名](experiments/recaptures/stability.csv)均核对 276 个候选和六个情景，另试算交点附近的反例。
 - [x] 在同一预算下实现并评估一项增强。验收：有开关增强的同 trace 对照、额外面积、按程序的解释；改变主存延迟后复查选型。
 - [x] 整理 `experiments/run.sh` 和 `results.csv`。验收：新环境按 README 准备依赖后，一条命令可复现主实验，保留参数和原始结果。
 
@@ -30,7 +31,7 @@
 | 拟复核人 | 可独立完成的工作 | 可留存的证据 |
 |---|---|---|
 | [叶赵承](rehearsal/叶赵承.md) | 运行 `make test`、`make test-cachelab` 和 `make test-cachegrind`，手算跨行和共享末级。 | 说明修改指令 2 对 1 的计数口径及两组未命中差异，附手算和输出。 |
-| [葛逸众](rehearsal/葛逸众.md) | 核对归档摘要和两次重采，运行 `make && python3 -B experiments/victim_window.py`。 | 写出 5 / 24 与 9 / 24 的来源。用 161、162 项的命中数验算门槛，解释多出的 21 次主存请求。 |
-| [杨雨轩](rehearsal/杨雨轩.md) | 复算一行 AMAT，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py`。 | 注明两个交点各自的参数，解释去掉 gemm 后的名次，以及 10% 和 11% 两种评分结果。 |
+| [葛逸众](rehearsal/葛逸众.md) | 核对 12 月 16 日的两次重采和 17–18 日的扫描输入，运行 `make && python3 -B experiments/victim_window.py`。 | 写出 5 / 24 与 9 / 24 的来源。用 161、162 项的命中数验算门槛，解释多出的 21 次主存请求。 |
+| [杨雨轩](rehearsal/杨雨轩.md) | 复算一行 AMAT，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py`。 | 说明单变量对照和 0.1442 ns 反例，解释去掉 gemm 及 10% 和 11% 两种权重的结果。 |
 
 本次迁移的验证见[迁移记录](CHANGELOG.md)。后续独立核验时，各自用本人账号提交实际新增的记录或修改，在 PR 中列出命令、结果、纠错和证据。复核人按实际阅读和复算情况留下意见。贡献声明引用本人工作及复核记录。

@@ -11,9 +11,10 @@ from pathlib import Path
 EXP = Path(__file__).resolve().parents[1] / "experiments"
 sys.path.insert(0, str(EXP))
 from amat import load_inputs
-from check_amat import delay, timings
+from check_amat import delay, ranked, timings
 from experiment import WORKLOADS, read_csv, save_csv
-from sensitivity import DIRECT, FOUR_WAY, TWO_WAY, bracket, weight_range, workload_mix
+from sensitivity import (DIRECT, FOUR_WAY, TWO_WAY, bracket, relative_score,
+                         weight_range, workload_mix)
 
 
 class FileTests(unittest.TestCase):
@@ -87,6 +88,28 @@ class ModelTests(unittest.TestCase):
         r = dict(l1_accesses=3, vc_queries=2, l2_accesses=1, memory_requests=1, demand_accesses=2)
         self.assertEqual(delay(c, r, 80, 4, 1), D("45"))
         self.assertEqual(delay(dict(c, line_B=128), r, 80, 4, 1), D("47.5"))
+
+    def test_l1_controls(self):
+        order = ranked(self.configs, self.times)
+        for key, misses, requests, ns, rank in (
+            (DIRECT, 223099, 19965, "2.006385", 1),
+            ("16k1w-128k2w-128b", 189462, 19965, "2.028258", 2),
+            ("8k2w-128k2w-128b", 181217, 19997, "2.088866", 19),
+        ):
+            row = self.counts["mvt", key]
+            self.assertEqual(int(row["l1_misses"]), misses)
+            self.assertEqual(int(row["memory_requests"]), requests)
+            self.assertEqual(f"{self.times[key]['mvt']:.6f}", ns)
+            self.assertEqual(order.index(key) + 1, rank)
+
+    def test_archived_near_crossover_scores(self):
+        for scenario, key, rank, score in (
+            ((D("47.2"), 0, 0), FOUR_WAY, 3, "0.3527439086"),
+            ((80, 4, D("0.1442")), DIRECT, 1, "0.3698854589"),
+        ):
+            times = timings(self.configs, self.counts, scenario)
+            self.assertEqual(ranked(self.configs, times).index(key) + 1, rank)
+            self.assertEqual(f"{relative_score(times, key):.10f}", score)
 
     def test_leave_one_out(self):
         rows = list(workload_mix(self.configs, self.times))

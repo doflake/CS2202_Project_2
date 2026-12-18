@@ -15,6 +15,8 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 - 主存延迟取 40、80、120、160 ns，首选保持相同。约 47.21 ns 处发生变化的是第三、四名。
 - 固定主存 80 ns，主存端每多传 64 B 加 4 ns。片上回填每多 64 B 加到约 0.144246 ns 时，前两名互换。加到 1 ns 时首选是 16 KiB 两路 L1，原首选降至第 70。附加代价均为试算假设。
 - 固定 80 ns、不另计长行代价，去掉 gemm 时原首选降至第 8，去掉 mvt 时降至第 2。正式评分保持四个程序各 25%。[选型与敏感性](experiments/DESIGN.md)
+- 仅将 L1 容量翻倍或改为两路，mvt 的未命中次数都减少了，但 L1 访问变慢，平均访存时间反而增加。[单变量对照](experiments/DESIGN.md#容量与相联度的单变量对照)
+- 两批重采都保留了六个情景各自的首选。另在片上回填成本取 0.1442 ns 的临界附近试算时，第一名发生了变化。[重采与选型稳定性](experiments/DESIGN.md#重采后首选和名次怎样变化)
 
 ## 组内排练
 
@@ -55,6 +57,8 @@ make test
 **重采与排错**　[安全重采并逐行比较](experiments/README.md#从课程包重新采集) · [victim 容量诊断](experiments/README.md#多大的-victim-才能拦下一半重复未命中)。在仓库根目录执行 `make && python3 -B tests/test_workloads.py` 可运行六项快速检查，无需课程包。
 
 **选型与复算**　[逐项核对 AMAT 和排名](experiments/DESIGN.md#复算分数交点和权重) · [去掉一个程序后谁会胜出](experiments/DESIGN.md#每次少算一个程序首选会变吗)。无需重采，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py` 即可检查评分与权重边界。运行 `make && python3 -B -m unittest discover -s tests` 可一次执行两组实验测试。
+
+**复核重采排名**　在基础重放环境上安装 `zstd`，运行 `bash experiments/check-stability.sh`。脚本在临时目录恢复两批实测输入，重新扫描并比对[排名摘要](experiments/recaptures/stability.csv)，同时打印两处交点附近的对照结果。[输入与校验方法](experiments/README.md#从重采输入复核排名)
 
 在干净的 Git 副本中执行以下命令即可逐字节比较五张生成表。重新标定 CACTI 和重画图表的依赖与命令见[实验说明](experiments/README.md)。
 
