@@ -28,9 +28,9 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 **合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。下载[离线放映网页](submission/slides.html)后，用方向键翻页，点击“讲稿”查看本页提示。正式展示使用[放映 PDF](slides.pdf)或关掉讲稿再投屏。
 
-成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。各阶段列出来源、验证和 AI 参与情况。本人复核及最终贡献比例由三人根据实际工作确认。
+成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。[迁移记录](CHANGELOG.md)列出各阶段的来源与验证结果。
 
-[初始计划](PLAN.md) · [实际路线图](PROCESS.md) · [个人复核任务](TASKS.md#三人复核分工) · [答辩与 AI 核验](REPORT-DRAFT.md) · [报告源文件](submission/report.html)
+[初始计划](PLAN.md) · [实际路线图](PROCESS.md) · [个人复核任务](TASKS.md#三人复核分工) · [答辩与个人复核](REPORT-DRAFT.md) · [报告源文件](submission/report.html)
 
 ## 运行模拟器
 
@@ -61,4 +61,4 @@ bash experiments/run.sh
 git diff --exit-code -- experiments/results.csv experiments/configs.csv experiments/scan-counts.csv experiments/amat.csv experiments/rankings.csv
 ```
 
-报告首页的 34% / 33% / 33% 是预案。学号、签字仅填写在课程提交副本中。公开仓库保留实名分工与待本人确认项。
+分工、贡献预案和复核状态见[报告首页](report.pdf)。学号、签字仅填写在课程提交副本中。
