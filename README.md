@@ -4,7 +4,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-**[12 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
+**[13 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
 
 [课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
@@ -15,6 +15,8 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 - 主存延迟取 40、80、120、160 ns，首选保持相同。约 47.21 ns 处发生变化的是第三、四名。
 - 固定主存 80 ns，主存端每多传 64 B 加 4 ns。片上回填每多 64 B 加到约 0.144246 ns 时，前两名互换。加到 1 ns 时首选是 16 KiB 两路 L1，原首选降至第 70。附加代价均为试算假设。
 - 固定 80 ns、不另计长行代价，去掉 gemm 时原首选降至第 8，去掉 mvt 时降至第 2。正式评分保持四个程序各 25%。[选型与敏感性](experiments/DESIGN.md)
+- 仅将 L1 容量翻倍或改为两路，mvt 的未命中次数都减少了，但 L1 访问变慢，平均访存时间反而增加。[单变量对照](experiments/DESIGN.md#容量与相联度的单变量对照)
+- 两批重采都保留了六个情景各自的首选。另取主存 80 ns、主存端每多传 64 B 加 4 ns、片上每多回填 64 B 加 0.1442 ns 时，重采后的第一名从 8 KiB 直接映射改为 16 KiB 两路。[重采与选型稳定性](experiments/DESIGN.md#重采后首选和名次怎样变化)
 
 ## 组内排练
 
@@ -23,8 +25,8 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 | 个人讲稿 | 讲解与复核重点 | 放映页与时间 | 报告依据 |
 |---|---|---|---|
 | [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | 模拟器与 3C、victim 交换、四个 Cachegrind 探针 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
-| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10 页 |
-| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–12 页 |
+| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 两轮重采、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
+| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | CACTI、AMAT 复算、两个交点、去掉程序与调整权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
 
 **合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。下载[离线放映网页](submission/slides.html)后，用方向键翻页，点击“讲稿”查看本页提示。正式展示使用[放映 PDF](slides.pdf)或关掉讲稿再投屏。
 
@@ -42,7 +44,9 @@ make test
 ./build/csim -s 1 -E 1 -b 2 --l2 1,2,2 -t tests/edge-split.trace
 ```
 
-单级样例输出 `hits:3 misses:4 evictions:2`。两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
+单级样例输出 `hits:3 misses:4 evictions:2`，并在当前目录写入 `.csim_results`，内容为 `3 4 2`。有课程包时运行 `make test-cachelab CACHELAB_ARCHIVE=/path/to/cachelab-handout.tar`，可复跑[原版驱动与 20 组参考对照](tests/README.md#课程驱动与参考对照)。
+
+两级样例发出 2 次原始需求，跨行后的 L1 和 L2 分别查询 3 次和 2 次。安装 Valgrind 后运行 `make test-cachegrind`，对照[四项探针](experiments/README.md#cachegrind-对照)。
 
 ## 重放四个内核
 
@@ -53,6 +57,8 @@ make test
 **重采与排错**　[安全重采并逐行比较](experiments/README.md#从课程包重新采集) · [victim 容量诊断](experiments/README.md#多大的-victim-才能拦下一半重复未命中)。在仓库根目录执行 `make && python3 -B tests/test_workloads.py` 可运行六项快速检查，无需课程包。
 
 **选型与复算**　[逐项核对 AMAT 和排名](experiments/DESIGN.md#复算分数交点和权重) · [去掉一个程序后谁会胜出](experiments/DESIGN.md#每次少算一个程序首选会变吗)。无需重采，运行 `python3 -B experiments/check_amat.py` 和 `python3 -B experiments/sensitivity.py` 即可检查评分与权重边界。运行 `make && python3 -B -m unittest discover -s tests` 可一次执行两组实验测试。
+
+**复核重采排名**　在基础重放环境上安装 `zstd`，运行 `bash experiments/check-stability.sh`。脚本在临时目录恢复两批实测输入，重新扫描并比对[排名摘要](experiments/recaptures/stability.csv)，同时打印两处交点附近的对照结果。[输入与校验方法](experiments/README.md#从重采输入复核排名)
 
 在干净的 Git 副本中执行以下命令即可逐字节比较五张生成表。重新标定 CACTI 和重画图表的依赖与命令见[实验说明](experiments/README.md)。
 

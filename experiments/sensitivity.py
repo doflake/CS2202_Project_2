@@ -11,6 +11,11 @@ FOUR_WAY = "8k1w-128k4w-128b"
 TWO_WAY = "16k2w-128k2w-128b"
 
 
+def relative_score(times, key, works=WORKLOADS):
+    ratios = (times[key][w] / times[BASE][w] for w in works)
+    return prod(ratios) ** (D(1) / len(works))
+
+
 def workload_mix(configs, times):
     """Remove one kernel at a time, keeping the remaining kernels equally weighted."""
     original = ranked(configs, times)[0]
@@ -19,12 +24,9 @@ def workload_mix(configs, times):
         order = ranked(configs, times, works)
         best = order[0]
 
-        def relative(key):
-            ratios = (times[key][w] / times[BASE][w] for w in works)
-            return prod(ratios) ** (D(1) / len(works))
-
-        score = relative(best)
-        yield omitted, best, score, order.index(original) + 1, 100 * (relative(original) / score - 1)
+        score = relative_score(times, best, works)
+        gap = relative_score(times, original, works) / score - 1
+        yield omitted, best, score, order.index(original) + 1, 100 * gap
 
 
 def weight_range(times, winner, focus):
@@ -79,13 +81,19 @@ def main():
         print(work, f"{100 * low:.5f}% to {100 * high:.5f}%")
 
     cases = [
-        ("DRAM", (FOUR_WAY, TWO_WAY), lambda t: (t, 0, 0), "47", "48"),
-        ("L2-to-L1 refill", (DIRECT, TWO_WAY), lambda h: (80, 4, h), "0.14", "0.15"),
+        ("DRAM", (FOUR_WAY, TWO_WAY), lambda t: (t, 0, 0), "47", "48", "47.2"),
+        ("L2-to-L1 refill", (DIRECT, TWO_WAY), lambda h: (80, 4, h), "0.14", "0.15", "0.1442"),
     ]
-    for label, pair, scenario, left, right in cases:
+    for label, pair, scenario, left, right, probe in cases:
         print(label, "ns", *pair)
         for x, order in bracket(configs, counts, pair, scenario, left, right):
             print(f"{x:.13f}", "ranks", *(order.index(k) + 1 for k in pair), "winner", order[0])
+        # Use the same near-crossover cost for every capture, including the archive.
+        times = timings(configs, counts, scenario(D(probe)))
+        order = ranked(configs, times)
+        for key in pair:
+            print("Probe", probe, "ns", key, "rank", order.index(key) + 1,
+                  "score", f"{relative_score(times, key):.10f}")
 
 
 if __name__ == "__main__":
