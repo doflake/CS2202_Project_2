@@ -69,4 +69,4 @@ bash experiments/run.sh
 git diff --exit-code -- experiments/results.csv experiments/configs.csv experiments/scan-counts.csv experiments/amat.csv experiments/rankings.csv
 ```
 
-三位成员已确认[报告首页](report.pdf)所列的贡献比例。贡献明细和章节主笔仍待核对，个人技术复核记录待补充。学号、签字仅填写在课程提交副本中。
+三位成员均已确认[报告首页的贡献声明](report.pdf)，叶赵承 34%、葛逸众 33%、杨雨轩 33%，合计 100%。尚需核实的实际主笔、阶段负责人和个人复核事项见[个人复核表](REPORT-DRAFT.md#个人复核)。
