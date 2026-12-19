@@ -69,4 +69,4 @@ bash experiments/run.sh
 git diff --exit-code -- experiments/results.csv experiments/configs.csv experiments/scan-counts.csv experiments/amat.csv experiments/rankings.csv
 ```
 
-分工、贡献预案和复核状态见[报告首页](report.pdf)。学号、签字仅填写在课程提交副本中。
+三位成员已确认[报告首页](report.pdf)所列的贡献比例。贡献明细和章节主笔仍待核对，个人技术复核记录待补充。学号、签字仅填写在课程提交副本中。
