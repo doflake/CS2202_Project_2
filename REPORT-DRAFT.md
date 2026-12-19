@@ -75,7 +75,15 @@ L1 的输入是顶层请求拆出的行访问，L2 的输入是 L1 未命中且�
 
 ### 贡献声明与项目记录
 
-三位成员均已确认贡献声明。报告首页列出分工、比例和讲解安排。按组内授权，叶赵承统一提交了项目迁移材料、两名组员的讲稿及补充实验。[重采与 victim 实验的合并说明](https://github.com/doflake/CS2202_Project_2/commit/373952159530b117546b834c87ad78bf3610b3b3)及[评分与权重实验的合并说明](https://github.com/doflake/CS2202_Project_2/commit/4c3323ddef6881f1d0cb2edd8fd680add2e5da07)保留了代办记录。下表按分工列出可重复验证的项目结果，个人复核需要各自的记录。
+三位成员均已确认贡献声明，比例合计 100%。[报告首页](report.pdf)按姓名和 GitHub 账号列出代表性提交。叶赵承统一提交了迁移材料，并按组内授权代葛逸众、杨雨轩提交补充实验和个人讲稿。[重采与 victim 实验的合并说明](https://github.com/doflake/CS2202_Project_2/commit/373952159530b117546b834c87ad78bf3610b3b3)及[评分与权重实验的合并说明](https://github.com/doflake/CS2202_Project_2/commit/4c3323ddef6881f1d0cb2edd8fd680add2e5da07)保留了代办记录。
+
+| 成员 | GitHub 账号 | 代表性提交及对应文件 |
+|---|---|---|
+| 叶赵承 | `Hide-Ye` | [03705ce](https://github.com/doflake/CS2202_Project_2/commit/03705ce358a3894b3c7b99f802c6f2875da77704) 迁入两级模拟器和 3C 测试（`src/csim.c`、`tests/check-hierarchy.sh`）<br>[292cd79](https://github.com/doflake/CS2202_Project_2/commit/292cd79fb0eab349ad6b1fc9deb0a82f5dea3349) 补写 `.csim_results` 并自动对照课程驱动（`src/csim.c`、`tests/check-cachelab.sh`）<br>[54cdaf6](https://github.com/doflake/CS2202_Project_2/commit/54cdaf6265124c66e1bfa3406e5d3652dc5a8714) 整合报告与讲稿（`submission/report.html`、`rehearsal/guide.pdf`） |
+| 葛逸众 | `doflake` | [7440697](https://github.com/doflake/CS2202_Project_2/commit/744069758ba6701cd5b4e3ffa63962f0bf87cd90) 保护采集归档（`experiments/collect.sh`）<br>[d5fece8](https://github.com/doflake/CS2202_Project_2/commit/d5fece81a03369991fee79af79fb5a5c9dd5784a) 逐条比较访存地址（`experiments/compare_captures.py`）<br>[ba7bfd0](https://github.com/doflake/CS2202_Project_2/commit/ba7bfd06882a8b72974c29c6690d01ddfb5b8a38) 测算拦下半数重复未命中的 victim 容量门槛（`experiments/victim_window.py`） |
+| 杨雨轩 | `YangYuxuan32` | [0ccfd30](https://github.com/doflake/CS2202_Project_2/commit/0ccfd30e57a9f489769348941cf45c0e1a8fd1bb) 检查评分输入（`experiments/amat.py`）<br>[613f0c7](https://github.com/doflake/CS2202_Project_2/commit/613f0c7c46e04b66efe4c81bfb19e20a5c84ce86) 复算 AMAT 和排名（`experiments/check_amat.py`）<br>[ed4ad6b](https://github.com/doflake/CS2202_Project_2/commit/ed4ad6ba8f5efe79c65b367e3f60832f5e618b08) 求解权重边界和排名交点（`experiments/sensitivity.py`） |
+
+提交记录可核对哪些文件发生了变化。下表列出项目测试结果。每人的实际工作、章节主笔和阶段主责需另据本人说明核实。
 
 | 分工 | 可复现的项目结果 | 复核依据 |
 |---|---|---|
