@@ -69,4 +69,4 @@ bash experiments/run.sh
 git diff --exit-code -- experiments/results.csv experiments/configs.csv experiments/scan-counts.csv experiments/amat.csv experiments/rankings.csv
 ```
 
-三位成员均已确认[报告首页的贡献声明](report.pdf)，叶赵承（`Hide-Ye`）34%、葛逸众（`doflake`）33%、杨雨轩（`YangYuxuan32`）33%，合计 100%。[账号与提交记录](REPORT-DRAFT.md#贡献声明与项目记录)列出九笔代表性改动和授权代办情况。实际主笔、阶段负责人和个人复核事项见[个人复核表](REPORT-DRAFT.md#个人复核)。
+三位成员均已确认[报告首页的贡献声明](report.pdf)，叶赵承（`Hide-Ye`）34%、葛逸众（`doflake`）33%、杨雨轩（`YangYuxuan32`）33%，合计 100%。[账号与提交记录](REPORT-DRAFT.md#贡献声明与项目记录)列出九笔代表性改动和授权代办情况。[章节主笔与阶段负责人](PROCESS.md#章节主笔与阶段负责人)按组内分工列出。个人复核事项见[复核表](REPORT-DRAFT.md#个人复核)。

@@ -83,7 +83,7 @@ L1 的输入是顶层请求拆出的行访问，L2 的输入是 L1 未命中且�
 | 葛逸众 | `doflake` | [7440697](https://github.com/doflake/CS2202_Project_2/commit/744069758ba6701cd5b4e3ffa63962f0bf87cd90) 保护采集归档（`experiments/collect.sh`）<br>[d5fece8](https://github.com/doflake/CS2202_Project_2/commit/d5fece81a03369991fee79af79fb5a5c9dd5784a) 逐条比较访存地址（`experiments/compare_captures.py`）<br>[ba7bfd0](https://github.com/doflake/CS2202_Project_2/commit/ba7bfd06882a8b72974c29c6690d01ddfb5b8a38) 测算拦下半数重复未命中的 victim 容量门槛（`experiments/victim_window.py`） |
 | 杨雨轩 | `YangYuxuan32` | [0ccfd30](https://github.com/doflake/CS2202_Project_2/commit/0ccfd30e57a9f489769348941cf45c0e1a8fd1bb) 检查评分输入（`experiments/amat.py`）<br>[613f0c7](https://github.com/doflake/CS2202_Project_2/commit/613f0c7c46e04b66efe4c81bfb19e20a5c84ce86) 复算 AMAT 和排名（`experiments/check_amat.py`）<br>[ed4ad6b](https://github.com/doflake/CS2202_Project_2/commit/ed4ad6ba8f5efe79c65b367e3f60832f5e618b08) 求解权重边界和排名交点（`experiments/sensitivity.py`） |
 
-提交记录可核对哪些文件发生了变化。下表列出项目测试结果。每人的实际工作、章节主笔和阶段主责需另据本人说明核实。
+[章节主笔与阶段负责人](PROCESS.md#章节主笔与阶段负责人)见报告第 1–2 页和各章页脚。第 5 页按摘要与模型验证分工，第 7 页按增强机制与开关对照分工。下表是项目测试结果，个人工作和独立复核另据本人记录。
 
 | 分工 | 可复现的项目结果 | 复核依据 |
 |---|---|---|
@@ -91,11 +91,9 @@ L1 的输入是顶层请求拆出的行访问，L2 的输入是 L1 未命中且�
 | 葛逸众 · 工作负载与增强 | 两轮开关对照分别有 5/24、9/24 组计数变化。另两批重采在 80 ns 主模型下各有 50/276 项排名变化。基线 mvt 的 161、162 项命中数为 75,105 和 95,132，首次越过 169,719 次重复未命中的一半。 | [开关与容量对照](experiments/README.md) · [重采排名](experiments/recaptures/stability.csv) |
 | 杨雨轩 · 选型与敏感性 | 约 47.21 ns 时第三、四名换位。主存 80 ns 且主存端每多 64 B 加 4 ns 时，片上每多 64 B 加 0.1442 ns，归档选 8 KiB 直接映射，两批重采均选 16 KiB 两路。去掉 gemm 后，原首选在主模型中降到第 8。 | [复算步骤与交点](experiments/DESIGN.md) · [归档排名](experiments/rankings.csv) |
 
-### 仍需本人提供的事实
+### 个人工作与复核记录
 
 - 每人亲自完成或修改了哪些部分？请区分直接实现、提出方案、组织提交、复现和纠错，给出对应的工作记录。
-- 各章实际由谁主笔？当前拟分工为叶赵承负责第 5 页模型与验证、第 7 页机制，葛逸众负责第 2–4、6、10、12 页及第 7 页开关实验，杨雨轩负责第 5 页摘要、第 8–9、11 页及第 13 页的选型与讨论。请单列共同撰写部分与统稿人。
-- 谁实际主导了[路线图](PROCESS.md)中的建模、采集标定、增强、评分、迁移和报告整合？请按实际阶段核对，分开列出主责与复核人。
 
 | 成员 | 本人技术复核需要回答的问题 | 本人记录 |
 |---|---|---|
