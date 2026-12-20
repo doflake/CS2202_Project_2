@@ -4,7 +4,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-**[13 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [选型与数据](experiments/DESIGN.md)**
+**[13 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [Pre 熟悉与答辩指引](docs/Pre排练与答辩指引.md) · [选型与数据](experiments/DESIGN.md)**
 
 [课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
