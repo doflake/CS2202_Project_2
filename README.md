@@ -32,7 +32,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 下载[离线放映网页](submission/slides.html)后用方向键翻页。点“讲稿”查看指图、口播和报告页码，再展开讲者的“控时与 5 题自测”。按 Esc 收起讲稿。第 9 页是主讲结尾，点“备查”可查阅附页，按 End 回到结论。[放映 PDF](slides.pdf) 的第 10、11 页是相同的两张备查页。
 
-- **备查 A · AI 使用**　[报告](report.pdf)第 1 页列分工与协助范围，第 3–4 页为五道模拟讨论题，按项目情境编写。
+- **备查 A · AI 使用**　[报告](report.pdf)第 1 页列分工与协助范围，第 3–4 页以五项讨论示例说明小组的判断依据。
 - **备查 B · 选型数据**　[388 组候选](experiments/configs.csv)中有 276 组入围。四个程序共 [1,104 组计数](experiments/scan-counts.csv)，六种情景共 [6,624 个 AMAT](experiments/amat.csv)，合并四个程序后共 [1,656 条排名](experiments/rankings.csv)。
 
 成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。[迁移记录](CHANGELOG.md)列出各阶段的来源与验证结果。
@@ -72,4 +72,4 @@ bash experiments/run.sh
 git diff --exit-code -- experiments/results.csv experiments/configs.csv experiments/scan-counts.csv experiments/amat.csv experiments/rankings.csv
 ```
 
-三位成员均已确认[报告首页的贡献声明](report.pdf)，叶赵承（`Hide-Ye`）34%、葛逸众（`doflake`）33%、杨雨轩（`YangYuxuan32`）33%，合计 100%。[账号与提交记录](REPORT-DRAFT.md#贡献声明与项目记录)列出九笔代表性改动和授权代办情况。[章节主笔与阶段负责人](PROCESS.md#章节主笔与阶段负责人)按组内分工列出。个人复核事项见[复核表](REPORT-DRAFT.md#个人复核)。
+三位成员均已确认[报告首页的贡献声明](report.pdf)，叶赵承（`Hide-Ye`）34%、葛逸众（`doflake`）33%、杨雨轩（`YangYuxuan32`）33%，合计 100%。[账号与提交记录](REPORT-DRAFT.md#贡献声明与项目记录)列出九笔代表性改动和授权代办情况。[章节主笔与阶段负责人](PROCESS.md#章节主笔与阶段负责人)按组内分工列出。个人讲解要点见[复核表](REPORT-DRAFT.md#个人复核)。

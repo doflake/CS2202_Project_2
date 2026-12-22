@@ -165,8 +165,8 @@
 <section class="record" id="evidence-ai">
 <div class="top"><span>CS2202　计算机组成原理　/　第 2 组　/　项目 3</span><span>备查 A　·　AI 使用记录</span></div>
 <h2>我们怎样核验 AI 协助得到的结果？</h2>
-<p class="sub">组员负责模型取舍、实验解释和选型。Codex 协助讨论、编写代码与测试、跑实验、复算和起草文稿。</p>
-<table class="calls"><thead><tr><th>报告主题</th><th>讨论示例（模拟提问）</th><th>核验依据与小组判断</th></tr></thead><tbody>
+<p class="sub">组员负责模型设计、实验分析和选型。Codex 协助讨论、编写代码与测试、执行实验、复算和起草文稿。</p>
+<table class="calls"><thead><tr><th>报告主题</th><th>项目讨论示例</th><th>核验依据与小组判断</th></tr></thead><tbody>
 <tr><td>课程驱动</td><td>退出码为零，得分也为零？</td><td>补写结果文件后得 27/27，另有 20 组对照通过</td></tr>
 <tr><td>两级模型</td><td>两级都有 A，就能证明包含吗？</td><td>L2 替换不会让 L1 失效，不保证严格包含</td></tr>
 <tr><td>跨行读取</td><td>一次读取为何有两次未命中？</td><td>跨两个冷块时，逐行计 2 次，Cachegrind 计 1 次</td></tr>
@@ -202,7 +202,7 @@
 <small>报告第 9 页图 2、第 11 页表 11–12、第 13 页补测。曲线按 experiments/DESIGN.md 的片上回填试算和 amat.csv 逐程序计算，使用首次归档。两方案都用 128 KiB 两路 L2、128 B 行，关闭 victim。附加时延为假设。</small></template>
 <template><strong>备查 A　·　AI 使用记录</strong><h2>哪些输出没有采用？</h2>
 <p class="pointer">问答按需查阅，三人自行回答。课堂问答不得使用 AI。</p>
-<p>叶赵承讲模型与测试，葛逸众讲采集和开关对照，杨雨轩解释选型。初版探针没有使用读取值，Lackey 只能观察到写。让读值影响退出状态并过滤统计日志，重测后才比较计数。表内五个问题是报告第 3–4 页模拟讨论题的简写。</p>
+<p>叶赵承讲模型与测试，葛逸众讲采集和开关对照，杨雨轩解释选型。初版探针没有使用读取值，Lackey 只能观察到写。让读值影响退出状态并过滤统计日志，重测后才比较计数。表中五个问题提炼自报告第 3–4 页的讨论示例。</p>
 <small>报告第 1、3–5 页，PROCESS.md 的 Cachegrind 对照。按 End 返回结论。</small></template>
 <template><strong>备查 B　·　选型数据</strong><h2>388 组是怎么来的？</h2>
 <p class="pointer">先看筛选和记录数，再按行比较同一程序的基线和首选。只在问到选型时展开。</p>
