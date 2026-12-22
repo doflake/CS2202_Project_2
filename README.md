@@ -4,7 +4,7 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 在固定的缓存面积预算下，如何为四个 PolyBench 内核选择 L1、L2 和 victim cache，使平均访存时间（AMAT）尽可能低？
 
-**[13 页报告](report.pdf) · [9 页放映稿](slides.pdf) · [组内排练](#组内排练) · [Pre 熟悉与答辩指引](docs/Pre排练与答辩指引.md) · [选型与数据](experiments/DESIGN.md)**
+**[13 页报告](report.pdf) · [9 页主讲与 2 页备查](slides.pdf) · [组内排练](#组内排练) · [Pre 熟悉与答辩指引](docs/Pre排练与答辩指引.md) · [选型与数据](experiments/DESIGN.md)**
 
 [课程要求](REQUIREMENTS.md) · [课程资料](docs/) · [模拟器与边界测试](tests/README.md) · [迁移与验证记录](CHANGELOG.md)
 
@@ -24,13 +24,16 @@ CS2202 · Project 3 · Designing a Memory Hierarchy
 
 | 个人讲稿 | 讲解与复核重点 | 放映页与时间 | 报告依据 |
 |---|---|---|---|
-| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | victim 交换、test-csim 从 0 到 27 分、20 组对照与跨行计数 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
-| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 开关计数与重采排名、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
-| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | L1 容量和相联度对照、0.1442 ns 反例、程序权重 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
+| [叶赵承](rehearsal/叶赵承.md) · [PDF](rehearsal/叶赵承.pdf) | victim 交换、test-csim 从 0 到 27 分、20 组对照、跨行计数与弃用的探针 | 1–3 页 · 0:00–2:30 | 第 3、5、7 页 |
+| [葛逸众](rehearsal/葛逸众.md) · [PDF](rehearsal/葛逸众.pdf) | 四份轨迹、开关计数与重采排名、mvt 的 162 项门槛、small 的开关收益 | 4–6 页 · 2:30–5:00 | 第 6–7、10、13 页 |
+| [杨雨轩](rehearsal/杨雨轩.md) · [PDF](rehearsal/杨雨轩.pdf) | 候选筛选与逐程序 AMAT、mvt 耗时分解、回填交点 | 7–9 页 · 5:00–7:45 | 第 8–9、11–13 页 |
 
 **合练目标为 7:45，预留 15 秒，8:00 必须停表。** 2:30 和 5:00 换人，6:50 进入结论页。问答约 2 分钟，期间不能使用 AI。
 
-下载[离线放映网页](submission/slides.html)后，用方向键翻页。点“讲稿”查看本页的指图提示、口播和报告页码，再展开讲者姓名下的“控时与 5 题自测”。每题先答后看，个人复核命令在末尾。按 Esc 收起讲稿，正式展示可直接使用[放映 PDF](slides.pdf)。
+下载[离线放映网页](submission/slides.html)后用方向键翻页。点“讲稿”查看指图、口播和报告页码，再展开讲者的“控时与 5 题自测”。按 Esc 收起讲稿。第 9 页是主讲结尾，点“备查”可查阅附页，按 End 回到结论。[放映 PDF](slides.pdf) 的第 10、11 页是相同的两张备查页。
+
+- **备查 A · AI 使用**　[报告](report.pdf)第 1 页列分工与协助范围，第 3–4 页为五道模拟讨论题，按项目情境编写。
+- **备查 B · 选型数据**　[388 组候选](experiments/configs.csv)中有 276 组入围。四个程序共 [1,104 组计数](experiments/scan-counts.csv)，六种情景共 [6,624 个 AMAT](experiments/amat.csv)，合并四个程序后共 [1,656 条排名](experiments/rankings.csv)。
 
 成员姓名表示分工。原始开发保留在[来源仓库](https://github.com/Hide-Ye/cs2202-p3-memory-hierarchy/commits/eb66971b0e601762316c5048945048671b3d10f1/)，本仓库从[已有课程骨架](https://github.com/doflake/CS2202_Project_2/commit/44ca2727c955e498b5058c93ab824030255f3f0a)分阶段迁移。[迁移记录](CHANGELOG.md)列出各阶段的来源与验证结果。
 
